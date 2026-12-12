@@ -1,14 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
-import { FaEye, FaEyeSlash, FaUserGraduate } from "react-icons/fa";
+import { FaCheck, FaEye, FaEyeSlash, FaUserGraduate } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import { useUser } from "../../context/UserContext";
 import { registerUser } from "../../services/authService";
 import ThemeToggle from "../../components/ThemeToggle";
 import logo from "../../assets/logo.png";
-
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-brand-900/40";
 
 const Register = () => {
   const { isLoggedIn, login } = useAuth();
@@ -70,165 +67,166 @@ const Register = () => {
   }
 
   return (
-    <div className="relative grid min-h-screen bg-slate-100 dark:bg-slate-950 lg:grid-cols-2">
+    <div className="relative grid min-h-screen bg-surface lg:grid-cols-2">
       <div className="absolute right-5 top-5 z-20">
         <ThemeToggle />
       </div>
 
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10" />
-        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-white/10" />
+      <div className="relative hidden overflow-hidden border-r-[3px] border-line nb-solid-secondary p-12 lg:flex lg:flex-col lg:justify-between">
+        <div className="nb-dots absolute inset-0" />
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[3px] border-white/30" />
+        <div className="absolute -bottom-24 -left-16 h-72 w-72 rotate-12 border-[3px] border-white/20" />
 
         <div className="relative flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
-            <img src={logo} alt="EduDash" className="h-6 w-6" />
+          <span className="nb-tile nb-tile-primary h-11 w-11">
+            <img src={logo} alt="" className="h-6 w-6" />
           </span>
-          <span className="text-xl font-extrabold tracking-tight">EduDash</span>
+          <span className="text-[21px] font-black tracking-tight">EduDash</span>
+          <span className="nb-badge ml-auto">Student OS</span>
         </div>
 
         <div className="relative max-w-md">
-          <FaUserGraduate className="mb-6 h-12 w-12 text-brand-200" />
-          <h2 className="text-4xl font-extrabold leading-tight">
+          <span className="nb-badge">New account</span>
+          <FaUserGraduate className="mt-6 h-12 w-12 text-primary" />
+          <h2 className="nb-display mt-4 text-white">
             Everything you need for a great semester.
           </h2>
-          <p className="mt-4 text-lg text-brand-100">
+          <p className="mt-4 text-[15px] leading-relaxed text-white/80">
             Create your account in seconds and bring your attendance,
             assignments and lectures together.
           </p>
+          <ul className="mt-8 space-y-3 text-[13px] font-semibold">
+            {[
+              "One dashboard for your whole semester",
+              "Instant PDF attendance analytics",
+              "Curated lectures for every subject",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-brutal-sm border-2 border-line bg-primary text-[10px] text-on-primary">
+                  <FaCheck />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="relative text-sm text-brand-200">
+        <p className="nb-mono relative text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">
           Free to use. Built for students.
         </p>
       </div>
 
-      <div className="flex items-center justify-center p-6 sm:p-10">
+      <main className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600">
-              <img src={logo} alt="EduDash" className="h-6 w-6" />
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <span className="nb-tile nb-tile-primary h-10 w-10">
+              <img src={logo} alt="" className="h-6 w-6" />
             </span>
-            <span className="text-xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-[21px] font-black tracking-tight text-ink">
               EduDash
             </span>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Create your account
-          </h1>
-          <p className="mt-2 text-slate-500 dark:text-slate-400">
-            Set up your student dashboard in a few steps.
-          </p>
+          <div className="nb-card p-6 sm:p-8">
+            <span className="nb-badge nb-badge-primary">Get started</span>
+            <h1 className="nb-display mt-3 text-[27px]">Create your account</h1>
+            <p className="mt-2 text-[13px] text-muted">
+              Set up your student dashboard in a few steps.
+            </p>
 
-          <form onSubmit={handleRegister} className="mt-8 space-y-4">
-            {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
-                {error}
-              </div>
-            )}
+            <form onSubmit={handleRegister} className="mt-6 space-y-4">
+              {error && (
+                <div className="nb-alert nb-alert-error">{error}</div>
+              )}
 
-            <div>
-              <label
-                htmlFor="username"
-                className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Username
-              </label>
-              <input
-                id="username"
-                type="text"
-                autoComplete="username"
-                placeholder="Choose a username"
-                value={enteredUsername}
-                onChange={(e) => setEnteredUsername(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="At least 6 characters"
-                  value={enteredPassword}
-                  onChange={(e) => setEnteredPassword(e.target.value)}
-                  className={`${inputClass} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="studentID"
-                  className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  Student ID
+                <label htmlFor="username" className="nb-label mb-1.5">
+                  Username
                 </label>
                 <input
-                  id="studentID"
+                  id="username"
                   type="text"
-                  placeholder="e.g. 1234567890"
-                  value={studentID}
-                  onChange={(e) => setStudentID(e.target.value)}
-                  className={inputClass}
+                  autoComplete="username"
+                  placeholder="Choose a username"
+                  value={enteredUsername}
+                  onChange={(e) => setEnteredUsername(e.target.value)}
+                  className="nb-input"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="collegeName"
-                  className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  College
+                <label htmlFor="password" className="nb-label mb-1.5">
+                  Password
                 </label>
-                <input
-                  id="collegeName"
-                  type="text"
-                  placeholder="Your college"
-                  value={collegeName}
-                  onChange={(e) => setCollegeName(e.target.value)}
-                  className={inputClass}
-                />
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="At least 6 characters"
+                    value={enteredPassword}
+                    onChange={(e) => setEnteredPassword(e.target.value)}
+                    className="nb-input pr-14"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-brutal-sm border-2 border-line bg-primary text-[13px] text-on-primary"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-brand-600 px-4 py-3 font-bold text-white shadow-soft transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {loading ? "Creating account…" : "Create account"}
-            </button>
-          </form>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="studentID" className="nb-label mb-1.5">
+                    Student ID
+                  </label>
+                  <input
+                    id="studentID"
+                    type="text"
+                    placeholder="e.g. 1234567890"
+                    value={studentID}
+                    onChange={(e) => setStudentID(e.target.value)}
+                    className="nb-input"
+                  />
+                </div>
 
-          <p className="mt-8 text-center text-slate-500 dark:text-slate-400">
+                <div>
+                  <label htmlFor="collegeName" className="nb-label mb-1.5">
+                    College
+                  </label>
+                  <input
+                    id="collegeName"
+                    type="text"
+                    placeholder="Your college"
+                    value={collegeName}
+                    onChange={(e) => setCollegeName(e.target.value)}
+                    className="nb-input"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="nb-btn nb-btn-primary nb-btn-block"
+              >
+                {loading ? "Creating account…" : "Create account"}
+              </button>
+            </form>
+          </div>
+
+          <p className="mt-6 text-center text-[13px] text-muted">
             Already have an account?{" "}
-            <Link
-              to="/login"
-              className="font-bold text-brand-600 hover:underline dark:text-brand-400"
-            >
+            <Link to="/login" className="nb-link text-ink">
               Sign in
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

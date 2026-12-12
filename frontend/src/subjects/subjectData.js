@@ -3,7 +3,7 @@ export const SUBJECTS = [
     id: 1,
     name: "Physics",
     code: "PHY",
-    accent: "from-sky-500 to-blue-700",
+    accent: "nb-solid-secondary",
     chapters: [
       "Fibre Optics",
       "Quantum Mechanics",
@@ -34,7 +34,7 @@ export const SUBJECTS = [
     id: 2,
     name: "Mathematics",
     code: "MATH",
-    accent: "from-violet-500 to-purple-700",
+    accent: "bg-primary text-on-primary",
     chapters: [
       "Matrices",
       "Complex Numbers, Hyperbolic function and Logarithm of Complex Numbers",
@@ -74,7 +74,7 @@ export const SUBJECTS = [
     id: 3,
     name: "BEE & DE",
     code: "BEE",
-    accent: "from-amber-500 to-orange-700",
+    accent: "bg-warning text-on-warning",
     chapters: ["DC Circuits", "AC Circuits", "Logic Gates", "Latches and Flip-Flops"],
     playlists: {
       1: "PL81b_GzVmpj_hN39sNfcpzssXM4G7dDSj",
@@ -94,7 +94,7 @@ export const SUBJECTS = [
     id: 4,
     name: "CEM",
     code: "CEM",
-    accent: "from-teal-500 to-emerald-700",
+    accent: "bg-success text-on-success",
     chapters: [
       "System of Forces",
       "Equilibrium of Rigid Bodies",
@@ -119,7 +119,7 @@ export const SUBJECTS = [
     id: 5,
     name: "Chemistry",
     code: "CHEM",
-    accent: "from-rose-500 to-pink-700",
+    accent: "bg-danger text-white",
     chapters: [
       "Spectroscopic Techniques and Applications",
       "Green Chemistry",
@@ -150,7 +150,7 @@ export const SUBJECTS = [
     id: 6,
     name: "C Programming",
     code: "C",
-    accent: "from-cyan-500 to-sky-700",
+    accent: "nb-solid-secondary",
     chapters: [
       "C Programming (Pradeep Giri)",
       "C Programming (Apna College 10hr One Shot)",
@@ -169,7 +169,7 @@ export const SUBJECTS = [
     id: 7,
     name: "OOP Using Java",
     code: "JAVA",
-    accent: "from-orange-500 to-red-700",
+    accent: "bg-primary text-on-primary",
     chapters: [
       "OOP using Java (Kunal Kushwaha)",
       "Java and DSA with Java (Apna College)",

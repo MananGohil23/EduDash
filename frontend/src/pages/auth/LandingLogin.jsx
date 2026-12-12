@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
-import { FaGraduationCap, FaEye, FaEyeSlash } from "react-icons/fa";
+import {
+  FaGraduationCap,
+  FaCheck,
+  FaEye,
+  FaEyeSlash,
+} from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import { useUser } from "../../context/UserContext";
 import { loginUser } from "../../services/authService";
@@ -58,143 +63,136 @@ const LandingLogin = () => {
   }
 
   return (
-    <div className="relative grid min-h-screen bg-slate-100 dark:bg-slate-950 lg:grid-cols-2">
+    <div className="relative grid min-h-screen bg-surface lg:grid-cols-2">
       <div className="absolute right-5 top-5 z-20">
         <ThemeToggle />
       </div>
 
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10" />
-        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-white/10" />
+      <div className="relative hidden overflow-hidden border-r-[3px] border-line nb-solid-secondary p-12 lg:flex lg:flex-col lg:justify-between">
+        <div className="nb-dots absolute inset-0" />
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[3px] border-white/30" />
+        <div className="absolute -bottom-24 -left-16 h-72 w-72 rotate-12 border-[3px] border-white/20" />
 
         <div className="relative flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
-            <img src={logo} alt="EduDash" className="h-6 w-6" />
+          <span className="nb-tile nb-tile-primary h-11 w-11">
+            <img src={logo} alt="" className="h-6 w-6" />
           </span>
-          <span className="text-xl font-extrabold tracking-tight">EduDash</span>
+          <span className="text-[21px] font-black tracking-tight">EduDash</span>
+          <span className="nb-badge ml-auto">Student OS</span>
         </div>
 
         <div className="relative max-w-md">
-          <FaGraduationCap className="mb-6 h-12 w-12 text-brand-200" />
-          <h2 className="text-4xl font-extrabold leading-tight">
-            Your entire academic life, in one calm dashboard.
+          <span className="nb-badge">Welcome back</span>
+          <FaGraduationCap className="mt-6 h-12 w-12 text-primary" />
+          <h2 className="nb-display mt-4 text-white">
+            Your entire academic life. One loud dashboard.
           </h2>
-          <p className="mt-4 text-lg text-brand-100">
+          <p className="mt-4 text-[15px] leading-relaxed text-white/80">
             Track attendance, stay ahead of assignments, and learn from curated
             lecture playlists — all in one place.
           </p>
-          <ul className="mt-8 space-y-3 text-brand-100">
-            <li className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-brand-200" />
-              Attendance analytics from a single PDF
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-brand-200" />
-              Assignment deadlines that never slip
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-brand-200" />
-              7 subjects of curated video lectures
-            </li>
+          <ul className="mt-8 space-y-3 text-[13px] font-semibold">
+            {[
+              "Attendance analytics from a single PDF",
+              "Assignment deadlines that never slip",
+              "7 subjects of curated video lectures",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-brutal-sm border-2 border-line bg-primary text-[10px] text-on-primary">
+                  <FaCheck />
+                </span>
+                {item}
+              </li>
+            ))}
           </ul>
         </div>
 
-        <p className="relative text-sm text-brand-200">
-          Welcome back. Let's pick up where you left off.
+        <p className="nb-mono relative text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">
+          Welcome back. Pick up where you left off.
         </p>
       </div>
 
-      <div className="flex items-center justify-center p-6 sm:p-10">
+      <main className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600">
-              <img src={logo} alt="EduDash" className="h-6 w-6" />
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <span className="nb-tile nb-tile-primary h-10 w-10">
+              <img src={logo} alt="" className="h-6 w-6" />
             </span>
-            <span className="text-xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-[21px] font-black tracking-tight text-ink">
               EduDash
             </span>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Welcome back
-          </h1>
-          <p className="mt-2 text-slate-500 dark:text-slate-400">
-            Sign in to access your student dashboard.
-          </p>
+          <div className="nb-card p-6 sm:p-8">
+            <span className="nb-badge nb-badge-primary">Sign in</span>
+            <h1 className="nb-display mt-3 text-[27px]">Welcome back</h1>
+            <p className="mt-2 text-[13px] text-muted">
+              Sign in to access your student dashboard.
+            </p>
 
-          <form onSubmit={handleLogin} className="mt-8 space-y-5">
-            {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
-                {error}
-              </div>
-            )}
+            <form onSubmit={handleLogin} className="mt-6 space-y-5">
+              {error && (
+                <div className="nb-alert nb-alert-error">{error}</div>
+              )}
 
-            <div>
-              <label
-                htmlFor="username"
-                className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Username
-              </label>
-              <input
-                id="username"
-                type="text"
-                autoComplete="username"
-                placeholder="e.g. manan.gohil"
-                value={enteredUsername}
-                onChange={(e) => setEnteredUsername(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-brand-900/40"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Password
-              </label>
-              <div className="relative">
+              <div>
+                <label htmlFor="username" className="nb-label mb-1.5">
+                  Username
+                </label>
                 <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  value={enteredPassword}
-                  onChange={(e) => setEnteredPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-12 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-brand-900/40"
+                  id="username"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="e.g. manan.gohil"
+                  value={enteredUsername}
+                  onChange={(e) => setEnteredUsername(e.target.value)}
+                  className="nb-input"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-brand-600 px-4 py-3 font-bold text-white shadow-soft transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {loading ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
+              <div>
+                <label htmlFor="password" className="nb-label mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={enteredPassword}
+                    onChange={(e) => setEnteredPassword(e.target.value)}
+                    className="nb-input pr-14"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-brutal-sm border-2 border-line bg-primary text-[13px] text-on-primary"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+              </div>
 
-          <p className="mt-8 text-center text-slate-500 dark:text-slate-400">
-            Don't have an account?{" "}
-            <Link
-              to="/"
-              className="font-bold text-brand-600 hover:underline dark:text-brand-400"
-            >
+              <button
+                type="submit"
+                disabled={loading}
+                className="nb-btn nb-btn-primary nb-btn-block"
+              >
+                {loading ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
+          </div>
+
+          <p className="mt-6 text-center text-[13px] text-muted">
+            Don&apos;t have an account?{" "}
+            <Link to="/" className="nb-link text-ink">
               Create one
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

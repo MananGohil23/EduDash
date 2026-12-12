@@ -66,10 +66,14 @@ const Profile = () => {
 
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900">
-        <div className="h-28 bg-gradient-to-r from-brand-600 to-indigo-800" />
-        <div className="flex flex-col items-center gap-6 px-6 pb-8 sm:flex-row sm:items-end">
-          <div className="-mt-14 h-28 w-28 shrink-0 overflow-hidden rounded-3xl border-4 border-white bg-slate-100 shadow-card dark:border-slate-900 dark:bg-slate-800">
+      <section className="nb-card overflow-hidden">
+        <div className="relative h-24 border-b-[3px] border-line nb-solid-secondary">
+          <div className="nb-dots absolute inset-0" />
+          <span className="nb-badge absolute right-4 top-4">Student profile</span>
+        </div>
+
+        <div className="flex flex-col items-center gap-5 px-6 pb-7 sm:flex-row sm:items-end">
+          <div className="-mt-14 h-28 w-28 shrink-0 overflow-hidden rounded-brutal border-[3px] border-line bg-card shadow-brutal">
             <img
               src={profilePic}
               alt={user?.username || "Profile"}
@@ -78,43 +82,40 @@ const Profile = () => {
           </div>
 
           <div className="flex-1 text-center sm:pb-1 sm:text-left">
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            <span className="nb-badge nb-badge-primary">Student</span>
+            <h1 className="nb-display mt-2 text-[27px]">
               {user?.username || "Student"}
             </h1>
+            <p className="nb-kicker mt-1 truncate">
+              {user?.collegeName || "EduDash member"}
+            </p>
           </div>
 
-          <div className="flex gap-3 sm:pb-1">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-lg font-extrabold text-brand-600 dark:bg-brand-900/40 dark:text-brand-300">
-              {initials}
-            </span>
-          </div>
+          <div className="nb-avatar h-12 w-12 text-lg sm:mb-1">{initials}</div>
         </div>
 
-        <div className="grid gap-px border-t border-slate-100 bg-slate-100 dark:border-slate-800 dark:bg-slate-800 sm:grid-cols-2">
-          <div className="flex items-center gap-4 bg-white px-6 py-5 dark:bg-slate-900">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
+        <div className="grid border-t-[3px] border-line sm:grid-cols-2">
+          <div className="flex items-center gap-4 border-b-[3px] border-line px-6 py-5 sm:border-b-0 sm:border-r-[3px]">
+            <span className="nb-tile nb-tile-secondary h-11 w-11">
               <FaIdBadge />
             </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Student ID
-              </p>
-              <p className="font-bold text-slate-800 dark:text-slate-100">
+            <div className="min-w-0">
+              <p className="nb-kicker">Student ID</p>
+              <p className="truncate text-[15px] font-extrabold text-ink">
                 {user?.studentID || "Not provided"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 bg-white px-6 py-5 dark:bg-slate-900">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300">
+          <div className="flex items-center gap-4 px-6 py-5">
+            <span className="nb-tile nb-tile-success h-11 w-11">
               <FaUniversity />
             </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                College
-              </p>
-              <p className="font-bold text-slate-800 dark:text-slate-100">
-                {user?.collegeName || "Dwarkadas J. Sanghvi College of Engineering"}
+            <div className="min-w-0">
+              <p className="nb-kicker">College</p>
+              <p className="truncate text-[15px] font-extrabold text-ink">
+                {user?.collegeName ||
+                  "Dwarkadas J. Sanghvi College of Engineering"}
               </p>
             </div>
           </div>
@@ -122,8 +123,8 @@ const Profile = () => {
       </section>
 
       {!hasData && (
-        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-          <FaInfoCircle className="mt-0.5 shrink-0 text-brand-500 dark:text-brand-400" />
+        <div className="nb-note">
+          <FaInfoCircle className="mt-0.5 shrink-0 text-secondary" />
           No attendance data yet. Upload your attendance report from the
           Attendance page to unlock subject insights and best/worst subject
           analysis.
@@ -132,55 +133,68 @@ const Profile = () => {
 
       {hasData && (
         <>
-          <section className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-card">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white/80">
+          <section className="grid gap-5 md:grid-cols-3">
+            <div className="nb-card nb-lift !bg-primary p-6 text-on-primary">
+              <div className="flex items-center justify-between gap-3">
+                <span className="nb-mono text-[11px] font-bold uppercase tracking-[0.12em]">
                   Overall attendance
                 </span>
-                <FaChartLine className="h-5 w-5 text-white/80" />
+                <span className="nb-tile nb-tile-ink h-10 w-10 text-sm">
+                  <FaChartLine />
+                </span>
               </div>
-              <p className="mt-3 text-4xl font-extrabold">{overallPercentage}%</p>
+              <p className="mt-3 text-[35px] font-black leading-none">
+                {overallPercentage}%
+              </p>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 p-6 text-white shadow-card">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white/80">
+            <div className="nb-card nb-lift !bg-success p-6 text-[#0B1B10]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="nb-mono text-[11px] font-bold uppercase tracking-[0.12em]">
                   Best subject
                 </span>
-                <FaTrophy className="h-5 w-5 text-white/80" />
+                <span className="nb-tile h-10 w-10 text-sm">
+                  <FaTrophy />
+                </span>
               </div>
-              <p className="mt-3 truncate text-xl font-extrabold">
+              <p className="mt-3 truncate text-[21px] font-black leading-tight">
                 {bestSubject?.name}
               </p>
-              <p className="text-sm text-white/80">
+              <p className="nb-mono mt-1 text-[11px] font-bold uppercase tracking-wide">
                 {bestSubject?.percentage}% attendance
               </p>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 p-6 text-white shadow-card">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white/80">
+            <div className="nb-card nb-lift !bg-danger p-6 text-white">
+              <div className="flex items-center justify-between gap-3">
+                <span className="nb-mono text-[11px] font-bold uppercase tracking-[0.12em]">
                   Needs improvement
                 </span>
-                <FaExclamationTriangle className="h-5 w-5 text-white/80" />
+                <span className="nb-tile h-10 w-10 text-sm">
+                  <FaExclamationTriangle />
+                </span>
               </div>
-              <p className="mt-3 truncate text-xl font-extrabold">
+              <p className="mt-3 truncate text-[21px] font-black leading-tight">
                 {worstSubject?.name}
               </p>
-              <p className="text-sm text-white/80">
+              <p className="nb-mono mt-1 text-[11px] font-bold uppercase tracking-wide">
                 {worstSubject?.percentage}% attendance
               </p>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Subject-wise attendance
-            </h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Tracking {subjectStats.length} subjects from your latest upload
-            </p>
+          <section className="nb-card p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="nb-h2 text-[21px]">Subject-wise attendance</h2>
+                <p className="mt-1 text-[13px] text-muted">
+                  Tracking {subjectStats.length} subjects from your latest upload
+                </p>
+              </div>
+              <span className="nb-badge nb-badge-primary">
+                {subjectStats.length} subjects
+              </span>
+            </div>
 
             <div className="mt-6 space-y-5">
               {subjectStats
@@ -190,25 +204,21 @@ const Profile = () => {
                   const safe = subject.percentage >= 75;
                   return (
                     <div key={subject.name}>
-                      <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                      <div className="mb-2 flex items-center justify-between gap-3 text-[13px]">
+                        <span className="font-bold text-ink">
                           {subject.name}
                         </span>
                         <span
-                          className={`font-bold ${
-                            safe
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
+                          className={`nb-badge ${
+                            safe ? "nb-badge-success" : "nb-badge-danger"
                           }`}
                         >
                           {subject.percentage}%
                         </span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            safe ? "bg-emerald-500" : "bg-rose-500"
-                          }`}
+                      <div className="nb-progress">
+                        <span
+                          className={safe ? "" : "is-danger"}
                           style={{
                             width: `${Math.min(subject.percentage, 100)}%`,
                           }}

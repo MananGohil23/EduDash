@@ -44,12 +44,13 @@ const Lectures = () => {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[20rem_1fr] xl:items-start">
-      <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900 xl:sticky xl:top-24">
-        <div className="flex items-center gap-2 px-2 pb-3 pt-1">
-          <FaBookOpen className="text-brand-600 dark:text-brand-400" />
-          <h2 className="font-extrabold text-slate-900 dark:text-white">
-            Subjects
-          </h2>
+      <aside className="nb-card p-4 xl:sticky xl:top-24">
+        <div className="flex items-center gap-2.5 px-1 pb-3 pt-1">
+          <span className="nb-tile nb-tile-primary h-8 w-8 text-xs">
+            <FaBookOpen />
+          </span>
+          <h2 className="nb-h3 text-[17px]">Subjects</h2>
+          <span className="nb-badge ml-auto">{SUBJECTS.length}</span>
         </div>
 
         <div className="space-y-2">
@@ -60,70 +61,57 @@ const Lectures = () => {
             return (
               <div
                 key={subject.id}
-                className={`overflow-hidden rounded-xl border transition ${
-                  selected
-                    ? "border-brand-200 bg-brand-50/60 dark:border-brand-800 dark:bg-brand-900/20"
-                    : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                className={`overflow-hidden rounded-brutal border-[3px] border-line transition ${
+                  selected ? "bg-primary shadow-brutal-sm" : "bg-card"
                 }`}
               >
                 <button
                   onClick={() => selectSubject(subject.id)}
                   className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                  aria-expanded={expanded}
                 >
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${subject.accent} text-xs font-extrabold text-white`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-brutal-sm border-2 border-line text-[11px] font-black ${subject.accent}`}
                   >
                     {subject.code.slice(0, 3)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span
-                      className={`block truncate text-sm font-bold ${
-                        selected
-                          ? "text-brand-700 dark:text-brand-300"
-                          : "text-slate-800 dark:text-slate-100"
-                      }`}
-                    >
+                    <span className="block truncate text-[13px] font-extrabold text-ink">
                       {subject.name}
                     </span>
-                    <span className="block text-xs text-slate-400 dark:text-slate-500">
+                    <span className="nb-mono block text-[10px] font-medium uppercase tracking-wide text-muted">
                       {subject.chapters.length} chapters
                     </span>
                   </span>
                   {expanded ? (
-                    <FaChevronUp className="h-3 w-3 text-slate-400" />
+                    <FaChevronUp className="h-3 w-3 text-ink" />
                   ) : (
-                    <FaChevronDown className="h-3 w-3 text-slate-400" />
+                    <FaChevronDown className="h-3 w-3 text-ink" />
                   )}
                 </button>
 
                 <div
-                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    expanded ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                  className={`overflow-hidden border-line transition-all duration-300 ease-in-out ${
+                    expanded
+                      ? "max-h-96 border-t-2 opacity-100"
+                      : "max-h-0 opacity-0"
                   }`}
                 >
-                  <div className="max-h-80 space-y-1 overflow-y-auto border-t border-slate-100 p-2 dark:border-slate-800">
+                  <div className="max-h-80 space-y-1 overflow-y-auto bg-card p-2">
                     {subject.chapters.map((title, index) => {
                       const active = chapterActive === index + 1;
                       return (
                         <button
                           key={index}
                           onClick={() => selectChapter(index)}
-                          className={`flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${
-                            active
-                              ? "bg-brand-600 text-white"
-                              : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                          className={`nb-choice flex w-full items-start gap-2 px-3 py-2 text-left text-[12px] font-semibold ${
+                            active ? "is-active" : ""
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 text-xs font-bold ${
-                              active
-                                ? "text-white/80"
-                                : "text-slate-400 dark:text-slate-500"
-                            }`}
-                          >
-                            {index + 1}
+                          <span className="nb-mono mt-0.5 text-[10px] font-bold">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
-                          <span className="font-medium leading-snug">{title}</span>
+                          <span className="leading-snug">{title}</span>
                         </button>
                       );
                     })}
@@ -137,14 +125,15 @@ const Lectures = () => {
 
       <div className="min-w-0">
         {!activeSubject ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center shadow-card dark:border-slate-700 dark:bg-slate-900">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-3xl text-brand-500 dark:bg-brand-900/40 dark:text-brand-300">
+          <div className="nb-card flex flex-col items-center justify-center px-6 py-20 text-center">
+            <span className="nb-tile nb-tile-primary h-16 w-16 text-3xl">
               <FaBookOpen />
             </span>
-            <h2 className="mt-5 text-xl font-extrabold text-slate-900 dark:text-white">
+            <span className="nb-badge nb-badge-secondary mt-5">Start here</span>
+            <h2 className="nb-h2 mt-3 text-[27px]">
               Select a subject to start learning
             </h2>
-            <p className="mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">
               Choose a subject from the list, pick a chapter, then select a
               sub-topic to load the embedded lecture player.
             </p>
@@ -154,8 +143,9 @@ const Lectures = () => {
         )}
 
         {activeSubject && !chapter && (
-          <p className="mt-4 text-center text-sm text-slate-400 dark:text-slate-500">
-            Tip: open a subject's chapters and choose one to load its lectures.
+          <p className="nb-mono mt-4 text-center text-[10px] font-bold uppercase tracking-wider text-muted">
+            Tip: open a subject&apos;s chapters and choose one to load its
+            lectures.
           </p>
         )}
       </div>

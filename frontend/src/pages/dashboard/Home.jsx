@@ -57,7 +57,8 @@ const Home = () => {
         "Upload your institution's PDF report and instantly see subject-wise percentages and shortage warnings.",
       image: attendance,
       icon: FaClipboardCheck,
-      accent: "from-brand-500 to-brand-700",
+      tile: "nb-tile-primary",
+      num: "01",
     },
     {
       to: "/learning/lectures",
@@ -66,7 +67,8 @@ const Home = () => {
         "Curated YouTube playlists for 7 subjects with chapter and subtopic navigation and an embedded player.",
       image: startLearning,
       icon: FaVideo,
-      accent: "from-amber-500 to-orange-600",
+      tile: "nb-tile-secondary",
+      num: "02",
     },
     {
       to: "/learning/assignments",
@@ -75,142 +77,142 @@ const Home = () => {
         "Create assignments, track due dates, mark submissions and never miss an important deadline again.",
       image: assignments,
       icon: FaTasks,
-      accent: "from-emerald-500 to-teal-700",
+      tile: "nb-tile-success",
+      num: "03",
     },
   ];
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-900 p-8 text-white shadow-card sm:p-10">
-        <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10" />
-        <div className="absolute -bottom-24 right-32 h-56 w-56 rounded-full bg-white/5" />
-
-        <div className="relative max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">
-            {today}
-          </p>
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
-            Hello {user?.username || "Student"} 👋
+      <section className="nb-card nb-hero !bg-primary p-6 sm:p-10">
+        <div className="relative z-10 max-w-2xl">
+          <span className="nb-badge nb-badge-secondary">{today}</span>
+          <h1 className="nb-display mt-4 text-on-primary">
+            Hello, {user?.username || "Student"} 👋
           </h1>
-          <p className="mt-3 text-lg text-brand-100">
-            Welcome back to EduDash. Here's a quick look at your academic
-            progress today.
+          <p className="mt-3 max-w-xl text-[15px] font-medium leading-relaxed text-on-primary">
+            Welcome back to EduDash. Attendance, deadlines and lectures — one
+            loud, clear view of your semester.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/attendance"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-brand-700 transition hover:bg-brand-50"
-            >
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/attendance" className="nb-btn nb-btn-ink">
               Check attendance
-              <FaArrowRight className="h-3.5 w-3.5" />
+              <FaArrowRight className="h-3 w-3" />
             </Link>
-            <Link
-              to="/learning/lectures"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"
-            >
+            <Link to="/learning/lectures" className="nb-btn nb-btn-secondary">
               Start learning
-              <FaArrowRight className="h-3.5 w-3.5" />
+              <FaArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <section className="grid gap-5 sm:grid-cols-3">
+        <div className="nb-card nb-lift nb-solid-secondary p-6 text-white">
+          <div className="flex items-start justify-between gap-3">
+            <span className="nb-mono text-[11px] font-bold uppercase leading-relaxed tracking-[0.12em] text-white/80">
               Overall attendance
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-900/40 dark:text-brand-300">
+            <span className="nb-tile nb-tile-primary h-10 w-10 text-sm">
               <FaChartLine />
             </span>
           </div>
-          <p className="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">
+          <p className="mt-4 text-[35px] font-black leading-none">
             {overall !== null ? `${overall}%` : "—"}
           </p>
-          <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
+          <p className="mt-2 text-[13px] font-medium text-white/75">
             {overall !== null
               ? "Across all uploaded subjects"
               : "Upload a report to see this"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+        <div className="nb-card nb-lift !bg-primary p-6 text-on-primary">
+          <div className="flex items-start justify-between gap-3">
+            <span className="nb-mono text-[11px] font-bold uppercase leading-relaxed tracking-[0.12em]">
               Subjects tracked
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
+            <span className="nb-tile nb-tile-ink h-10 w-10 text-sm">
               <FaBookOpen />
             </span>
           </div>
-          <p className="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">
+          <p className="mt-4 text-[35px] font-black leading-none">
             {subjects.length}
           </p>
-          <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
+          <p className="mt-2 text-[13px] font-medium">
             Subjects in your latest upload
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+        <div className="nb-card nb-lift p-6">
+          <div className="flex items-start justify-between gap-3">
+            <span className="nb-mono text-[11px] font-bold uppercase leading-relaxed tracking-[0.12em] text-muted">
               Below 75%
             </span>
             <span
-              className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                belowThreshold > 0
-                  ? "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300"
-                  : "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300"
+              className={`nb-tile h-10 w-10 text-sm ${
+                belowThreshold > 0 ? "nb-tile-danger" : "nb-tile-success"
               }`}
             >
               <FaExclamationTriangle />
             </span>
           </div>
-          <p className="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">
+          <p
+            className={`mt-4 text-[35px] font-black leading-none ${
+              belowThreshold > 0 ? "nb-text-danger" : "nb-text-success"
+            }`}
+          >
             {belowThreshold}
           </p>
-          <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
+          <p className="mt-2 text-[13px] font-medium text-muted">
             Subjects needing attention
           </p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300">
-            <FaBullhorn />
-          </span>
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Latest announcements
-            </h2>
-            <p className="text-sm text-slate-400 dark:text-slate-500">
-              Campus & course updates
-            </p>
+      <section className="nb-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="nb-tile nb-tile-primary h-11 w-11 text-base">
+              <FaBullhorn />
+            </span>
+            <div>
+              <h2 className="nb-h2 text-[21px]">Announcements</h2>
+              <p className="nb-kicker mt-0.5">Campus &amp; course updates</p>
+            </div>
           </div>
+          <span className="nb-badge nb-badge-primary">Live feed</span>
         </div>
 
-        <Marquee speed={45} gradient={false} pauseOnHover className="py-1">
-          {announcements.map((item, index) => (
-            <div
-              key={index}
-              className="mr-4 flex max-w-xl items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-700 dark:bg-slate-800"
-            >
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.tone}`} />
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                {item.text}
-              </span>
-            </div>
-          ))}
-        </Marquee>
+        <div className="mt-5 border-t-[3px] border-line pt-5">
+          <Marquee speed={40} gradient={false} pauseOnHover className="py-1">
+            {announcements.map((item, index) => (
+              <div
+                key={index}
+                className="mr-4 flex max-w-xl items-center gap-3 rounded-brutal-sm border-[3px] border-line bg-surface-2 px-4 py-2.5 shadow-brutal-sm"
+              >
+                <span
+                  className={`h-3 w-3 shrink-0 border-2 border-line ${item.tone}`}
+                />
+                <span className="text-[13px] font-semibold text-ink">
+                  {item.text}
+                </span>
+              </div>
+            ))}
+          </Marquee>
+        </div>
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-extrabold text-slate-900 dark:text-white">
-          Jump back in
-        </h2>
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div>
+            <p className="nb-kicker">Continue</p>
+            <h2 className="nb-h2 mt-1 text-[21px]">Jump back in</h2>
+          </div>
+          <span className="nb-badge">3 tools</span>
+        </div>
+
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => {
             const Icon = feature.icon;
@@ -218,28 +220,31 @@ const Home = () => {
               <Link
                 key={feature.to}
                 to={feature.to}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-soft dark:border-slate-800 dark:bg-slate-900"
+                className="nb-card nb-lift group flex flex-col overflow-hidden"
               >
-                <div className="relative h-44 overflow-hidden">
+                <div className="relative h-40 overflow-hidden border-b-[3px] border-line">
                   <img
                     src={feature.image}
                     alt={feature.title}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover saturate-[1.15] contrast-[1.05] transition duration-500 group-hover:scale-105"
                   />
                   <span
-                    className={`absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${feature.accent} text-lg text-white shadow-lg`}
+                    className={`nb-tile absolute left-4 top-4 h-11 w-11 text-lg ${feature.tile}`}
                   >
                     <Icon />
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="nb-h3 text-[21px]">{feature.title}</h3>
+                    <span className="nb-mono text-[11px] font-bold text-muted">
+                      /{feature.num}
+                    </span>
+                  </div>
+                  <p className="mt-2 flex-1 text-[13px] leading-relaxed text-muted">
                     {feature.description}
                   </p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-600 dark:text-brand-400">
+                  <span className="nb-mono mt-4 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-secondary">
                     Open
                     <FaArrowRight className="h-3 w-3 transition group-hover:translate-x-1" />
                   </span>

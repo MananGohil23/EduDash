@@ -52,6 +52,7 @@ const Attendance = () => {
   const overallMiss = getMissable(overall.present, overall.total);
 
   const hasData = subjects.length > 0;
+  const isSafe = overallPercentage >= 75;
 
   const handleUpload = async () => {
     if (!file) {
@@ -130,15 +131,18 @@ const Attendance = () => {
 
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-100 p-6 dark:border-slate-800 sm:p-8">
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
-            Upload attendance report
-          </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Provide the Detailed Attendance PDF issued by your institution for
-            accurate subject-wise analytics.
-          </p>
+      <section className="nb-card overflow-hidden">
+        <div className="flex items-start gap-4 border-b-[3px] border-line bg-surface-2 p-6 sm:p-8">
+          <span className="nb-tile nb-tile-primary h-12 w-12 text-lg">
+            <FaCloudUploadAlt />
+          </span>
+          <div>
+            <h2 className="nb-h2 text-[21px]">Upload attendance report</h2>
+            <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">
+              Provide the Detailed Attendance PDF issued by your institution for
+              accurate subject-wise analytics.
+            </p>
+          </div>
         </div>
 
         <div className="p-6 sm:p-8">
@@ -147,6 +151,7 @@ const Attendance = () => {
             accept=".pdf"
             ref={fileInputRef}
             className="hidden"
+            aria-label="Attendance PDF file"
             onChange={(e) => handleFile(e.target.files[0])}
           />
 
@@ -160,33 +165,29 @@ const Attendance = () => {
             onKeyDown={(e) =>
               (e.key === "Enter" || e.key === " ") && fileInputRef.current.click()
             }
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition sm:py-16 ${
-              dragActive
-                ? "border-brand-500 bg-brand-50 dark:bg-brand-900/20"
-                : "border-slate-300 bg-slate-50 hover:border-brand-400 hover:bg-brand-50/50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-brand-600 dark:hover:bg-slate-800"
+            className={`nb-dropzone flex cursor-pointer flex-col items-center justify-center px-6 py-12 text-center sm:py-16 ${
+              dragActive ? "is-active" : ""
             }`}
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-2xl text-brand-600 shadow-card dark:bg-slate-900 dark:text-brand-400">
+            <span className="nb-tile h-16 w-16 text-2xl">
               <FaCloudUploadAlt />
             </span>
-            <p className="mt-5 text-base font-bold text-slate-800 dark:text-slate-100">
-              Drag & drop your PDF here, or{" "}
-              <span className="text-brand-600 dark:text-brand-400">
-                browse files
-              </span>
+            <p className="nb-dropzone-title mt-5 text-[15px] font-extrabold text-ink">
+              Drag &amp; drop your PDF here, or{" "}
+              <span className="nb-link">browse files</span>
             </p>
-            <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
+            <p className="nb-dropzone-copy mt-2 max-w-md text-[13px] font-medium text-muted">
               Only PDF files are accepted. Upload the Detailed Attendance Sheet
               provided by your institution.
             </p>
           </div>
 
           {file && (
-            <div className="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300">
+            <div className="nb-panel mt-5 flex items-center gap-3 bg-card p-3 shadow-brutal-sm">
+              <span className="nb-tile nb-tile-danger h-10 w-10">
                 <FaFilePdf />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink">
                 {file.name}
               </span>
               <button
@@ -195,23 +196,23 @@ const Attendance = () => {
                   setSuccess(false);
                   if (fileInputRef.current) fileInputRef.current.value = "";
                 }}
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                className="nb-btn nb-btn-icon nb-btn-sm"
                 aria-label="Remove file"
               >
-                <FaTimes />
+                <FaTimes className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
 
           {error && (
-            <div className="mt-5 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
+            <div className="nb-alert nb-alert-error mt-5">
               <FaExclamationTriangle className="shrink-0" />
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-900/20 dark:text-emerald-300">
+            <div className="nb-alert nb-alert-success mt-5">
               <FaCheckCircle className="shrink-0" />
               Attendance parsed successfully.
             </div>
@@ -220,7 +221,7 @@ const Attendance = () => {
           <button
             onClick={handleUpload}
             disabled={loading}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 font-bold text-white shadow-soft transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+            className="nb-btn nb-btn-primary mt-6 w-full sm:w-auto"
           >
             {loading ? (
               <>
@@ -237,41 +238,57 @@ const Attendance = () => {
       {hasData && (
         <section className="space-y-6">
           <div
-            className={`overflow-hidden rounded-2xl p-6 shadow-card sm:p-8 ${
-              overallPercentage >= 75
-                ? "bg-gradient-to-br from-emerald-500 to-teal-700 text-white"
-                : "bg-gradient-to-br from-orange-500 to-rose-600 text-white"
+            className={`nb-card nb-hero p-6 sm:p-8 ${
+              isSafe ? "!bg-primary" : "!bg-danger"
             }`}
           >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-wider text-white/80">
-                  Overall attendance
-                </p>
-                <p className="mt-2 text-5xl font-extrabold">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="nb-badge nb-badge-secondary">Overall</span>
+                  <span
+                    className={`nb-badge ${
+                      isSafe ? "nb-badge-success" : "bg-card"
+                    }`}
+                  >
+                    {isSafe ? "On track" : "Below 75%"}
+                  </span>
+                </div>
+                <p
+                  className={`mt-4 text-[35px] font-black leading-none ${
+                    isSafe ? "text-on-primary" : "text-white"
+                  }`}
+                >
                   {overallPercentage}%
                 </p>
-                <p className="mt-2 max-w-md text-sm text-white/80">
-                  {overallPercentage >= 75
+                <p
+                  className={`mt-2 max-w-md text-[13px] font-medium leading-relaxed ${
+                    isSafe ? "text-on-primary" : "text-white"
+                  }`}
+                >
+                  {isSafe
                     ? "Great job — you are comfortably above the 75% requirement."
                     : "Warning: your overall attendance is below the 75% requirement."}
                 </p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-bold backdrop-blur">
+                <p className="nb-badge mt-4 bg-card">
                   {formatMissable(overallMiss)}
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 sm:gap-8">
+              <div className="grid grid-cols-3 gap-3">
                 {[
                   { label: "Present", value: overall.present },
                   { label: "Absent", value: overall.absent },
                   { label: "Total", value: overall.total },
                 ].map((stat) => (
-                  <div key={stat.label} className="text-center">
-                    <p className="text-2xl font-extrabold sm:text-3xl">
+                  <div
+                    key={stat.label}
+                    className="rounded-brutal-sm border-[3px] border-line bg-card px-4 py-3 text-center shadow-brutal-sm"
+                  >
+                    <p className="text-[21px] font-black leading-none text-ink">
                       {stat.value}
                     </p>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <p className="nb-mono mt-1.5 text-[10px] font-bold uppercase tracking-wider text-muted">
                       {stat.label}
                     </p>
                   </div>
@@ -281,74 +298,65 @@ const Attendance = () => {
           </div>
 
           <div>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Subject-wise breakdown
-              </h2>
-              <span className="text-sm text-slate-400 dark:text-slate-500">
-                {subjects.length} subjects
-              </span>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="nb-h2 text-[21px]">Subject-wise breakdown</h2>
+              <span className="nb-badge">{subjects.length} subjects</span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {subjects.map(([subject, data]) => {
                 const safe = data.percentage >= 75;
                 const miss = getMissable(data.present, data.total);
                 return (
                   <div
                     key={subject}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-soft dark:border-slate-800 dark:bg-slate-900"
+                    className="nb-card nb-lift p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-[15px] font-extrabold leading-snug text-ink">
                         {subject}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                          safe
-                            ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300"
-                            : "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300"
+                        className={`nb-badge ${
+                          safe ? "nb-badge-success" : "nb-badge-danger"
                         }`}
                       >
                         {data.percentage}%
                       </span>
                     </div>
 
-                    <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                      <div
-                        className={`h-full rounded-full ${
-                          safe ? "bg-emerald-500" : "bg-rose-500"
-                        }`}
+                    <div className="nb-progress mt-4">
+                      <span
+                        className={safe ? "" : "is-danger"}
                         style={{ width: `${Math.min(data.percentage, 100)}%` }}
                       />
                     </div>
 
-                    <div className="mt-4 flex justify-between text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      <div>
-                        <p className="text-base font-extrabold text-slate-900 dark:text-white">
-                          {data.present}
-                        </p>
-                        Present
-                      </div>
-                      <div>
-                        <p className="text-base font-extrabold text-slate-900 dark:text-white">
-                          {data.absent}
-                        </p>
-                        Absent
-                      </div>
-                      <div>
-                        <p className="text-base font-extrabold text-slate-900 dark:text-white">
-                          {data.total}
-                        </p>
-                        Total
-                      </div>
+                    <div className="mt-4 grid grid-cols-3 gap-2">
+                      {[
+                        { label: "Present", value: data.present },
+                        { label: "Absent", value: data.absent },
+                        { label: "Total", value: data.total },
+                      ].map((stat) => (
+                        <div
+                          key={stat.label}
+                          className="rounded-brutal-sm border-2 border-line bg-surface-2 py-1.5 text-center"
+                        >
+                          <p className="text-[15px] font-black leading-none text-ink">
+                            {stat.value}
+                          </p>
+                          <p className="nb-mono mt-1 text-[10px] font-bold uppercase tracking-wider text-muted">
+                            {stat.label}
+                          </p>
+                        </div>
+                      ))}
                     </div>
 
                     <div
-                      className={`mt-4 rounded-lg px-3 py-2 text-center text-xs font-bold ${
-                        miss.isSafe
-                          ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300"
-                          : "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300"
+                      className={`nb-mono mt-3 rounded-brutal-sm border-2 border-line px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wide ${
+                        safe
+                          ? "bg-surface-2 text-ink"
+                          : "bg-danger text-white"
                       }`}
                     >
                       {formatMissable(miss)}
@@ -362,8 +370,8 @@ const Attendance = () => {
       )}
 
       {!hasData && !loading && (
-        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-          <FaInfoCircle className="mt-0.5 shrink-0 text-brand-500 dark:text-brand-400" />
+        <div className="nb-note">
+          <FaInfoCircle className="mt-0.5 shrink-0 text-secondary" />
           Upload a report above to see your overall attendance, subject-wise
           breakdown and shortage warnings.
         </div>
