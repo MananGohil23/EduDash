@@ -398,6 +398,24 @@ html.dark .nb-text-danger {
   color: var(--nb-on-danger);
 }
 
+.nb-btn-delete {
+  color: var(--nb-danger);
+}
+
+.nb-btn-delete:hover {
+  background: var(--nb-danger);
+  color: var(--nb-on-danger);
+}
+
+html.dark .nb-btn-delete {
+  color: #ff8f8f;
+}
+
+html.dark .nb-btn-delete:hover {
+  background: var(--nb-danger);
+  color: #ffffff;
+}
+
 .nb-btn-ink {
   background: #1c293c;
   color: #fbfbf9;

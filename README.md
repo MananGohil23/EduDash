@@ -211,6 +211,7 @@ npm start
 | `GET` | `/api/assignments` | Fetch all assignments for the logged-in user | ✅ |
 | `POST` | `/api/assignments` | Create a new assignment | ✅ |
 | `PUT` | `/api/assignments/:id` | Mark an assignment as Submitted | ✅ |
+| `DELETE` | `/api/assignments/:id` | Delete an assignment | ✅ |
 
 All protected routes require an `Authorization: Bearer <token>` header.
 

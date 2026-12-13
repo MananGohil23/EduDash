@@ -23,7 +23,7 @@ const pageTitles = {
   "/profile": { title: "Profile", subtitle: "Student details & insights" },
 };
 
-const Navbar = ({ onMenuClick }) => {
+const Navbar = ({ onMenuClick, sidebarOpen = true }) => {
   const { pathname } = useLocation();
   const { logout } = useAuth();
   const { user } = useUser();
@@ -67,9 +67,11 @@ const Navbar = ({ onMenuClick }) => {
     <header className="nb-topbar sticky top-0 z-30">
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button
-          className="nb-btn nb-btn-icon lg:!hidden"
+          className="nb-btn nb-btn-icon"
           onClick={onMenuClick}
-          aria-label="Open navigation"
+          aria-label={sidebarOpen ? "Hide navigation" : "Show navigation"}
+          aria-expanded={sidebarOpen}
+          aria-controls="app-sidebar"
         >
           <FaBars className="h-4 w-4" />
         </button>

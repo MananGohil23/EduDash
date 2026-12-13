@@ -7,11 +7,13 @@ import {
   FaPlus,
   FaSpinner,
   FaInfoCircle,
+  FaTrash,
 } from "react-icons/fa";
 import {
   getAssignments,
   createAssignment,
   submitAssignment,
+  deleteAssignment,
 } from "../../services/assignmentService";
 
 const emptyForm = { title: "", subject: "", description: "", dueDate: "" };
@@ -22,6 +24,9 @@ const Assignments = () => {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const loadAssignments = async () => {
     try {
@@ -72,6 +77,22 @@ const Assignments = () => {
     } catch (err) {
       console.log(err);
       setError("Could not update the assignment. Please try again.");
+    }
+  };
+
+  const handleDeleteAssignment = async (id) => {
+    setDeleteError("");
+    setDeletingId(id);
+
+    try {
+      await deleteAssignment(id);
+      setConfirmDeleteId(null);
+      await loadAssignments();
+    } catch (err) {
+      console.log(err);
+      setDeleteError("Could not delete the assignment. Please try again.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -229,6 +250,13 @@ const Assignments = () => {
           <span className="nb-badge">{assignments.length} total</span>
         </div>
 
+        {deleteError && (
+          <div className="nb-alert nb-alert-error">
+            <FaExclamationTriangle className="shrink-0" />
+            {deleteError}
+          </div>
+        )}
+
         {loading && (
           <div className="nb-card flex items-center justify-center gap-3 p-10 text-[13px] font-bold text-muted">
             <FaSpinner className="animate-spin" /> Loading assignments…
@@ -284,15 +312,55 @@ const Assignments = () => {
                     })}
                   </span>
 
-                  {assignment.status === "Pending" && (
-                    <button
-                      onClick={() => handleSubmitAssignment(assignment._id)}
-                      className="nb-btn nb-btn-ink nb-btn-sm"
-                    >
-                      <FaCheckCircle className="h-3 w-3" />
-                      Mark submitted
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {assignment.status === "Pending" && (
+                      <button
+                        onClick={() => handleSubmitAssignment(assignment._id)}
+                        className="nb-btn nb-btn-ink nb-btn-sm"
+                      >
+                        <FaCheckCircle className="h-3 w-3" />
+                        Mark submitted
+                      </button>
+                    )}
+
+                    {confirmDeleteId === assignment._id ? (
+                      <>
+                        <button
+                          onClick={() => handleDeleteAssignment(assignment._id)}
+                          disabled={deletingId === assignment._id}
+                          className="nb-btn nb-btn-danger nb-btn-sm"
+                        >
+                          {deletingId === assignment._id ? (
+                            <>
+                              <FaSpinner className="animate-spin" />
+                              Deleting…
+                            </>
+                          ) : (
+                            <>
+                              <FaTrash className="h-3 w-3" />
+                              Confirm delete
+                            </>
+                          )}
+                        </button>
+                        <button
+                          onClick={() => setConfirmDeleteId(null)}
+                          disabled={deletingId === assignment._id}
+                          className="nb-btn nb-btn-sm"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() => setConfirmDeleteId(assignment._id)}
+                        className="nb-btn nb-btn-delete nb-btn-sm"
+                        aria-label={`Delete ${assignment.title}`}
+                      >
+                        <FaTrash className="h-3 w-3" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );

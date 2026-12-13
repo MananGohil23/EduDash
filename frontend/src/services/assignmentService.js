@@ -55,3 +55,20 @@ async (id) => {
 
     return response.data;
 };
+
+export const deleteAssignment =
+async (id) => {
+
+    const response =
+        await axios.delete(
+            `${API}/${id}`,
+            {
+                headers: {
+                    Authorization:
+                    `Bearer ${getToken()}`
+                }
+            }
+        );
+
+    return response.data;
+};

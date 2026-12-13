@@ -2,16 +2,18 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext();
 
+const THEME_KEY = "theme";
+const EXPLICIT_KEY = "theme-explicit";
+
 const getInitialTheme = () => {
   if (typeof window === "undefined") return "light";
 
-  const stored = localStorage.getItem("theme");
+  const stored = localStorage.getItem(THEME_KEY);
+  const explicit = localStorage.getItem(EXPLICIT_KEY) === "true";
 
-  if (stored === "light" || stored === "dark") return stored;
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  // Light is the default. Dark is only honored when the user explicitly
+  // chose it, so older auto-detected dark values do not override the default.
+  return explicit && stored === "dark" ? "dark" : "light";
 };
 
 export const ThemeProvider = ({ children }) => {
@@ -23,11 +25,13 @@ export const ThemeProvider = ({ children }) => {
     root.classList.toggle("dark", theme === "dark");
     root.style.colorScheme = theme;
 
-    localStorage.setItem("theme", theme);
+    localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const toggleTheme = () =>
+  const toggleTheme = () => {
+    localStorage.setItem(EXPLICIT_KEY, "true");
     setTheme((current) => (current === "dark" ? "light" : "dark"));
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

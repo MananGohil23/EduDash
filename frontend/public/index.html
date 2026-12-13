@@ -18,16 +18,14 @@
       rel="stylesheet"
     />
     <script>
-      // Apply the saved/preferred theme before paint to avoid a flash.
+      // Apply the saved theme before paint to avoid a flash.
+      // Light is the default; dark is only used when explicitly chosen.
       (function () {
         try {
           var stored = localStorage.getItem("theme");
-          var theme =
-            stored === "light" || stored === "dark"
-              ? stored
-              : window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
+          var explicit =
+            localStorage.getItem("theme-explicit") === "true";
+          var theme = explicit && stored === "dark" ? "dark" : "light";
           if (theme === "dark") {
             document.documentElement.classList.add("dark");
           }

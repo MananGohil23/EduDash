@@ -5,7 +5,8 @@ const router = express.Router();
 const {
     getAssignments,
     createAssignment,
-    markSubmitted
+    markSubmitted,
+    deleteAssignment
 } = require("../controllers/assignmentController");
 
 const protect = require("../middleware/authMiddleware");
@@ -18,6 +19,12 @@ router.put(
     "/:id",
     protect,
     markSubmitted
+);
+
+router.delete(
+    "/:id",
+    protect,
+    deleteAssignment
 );
 
 module.exports = router;

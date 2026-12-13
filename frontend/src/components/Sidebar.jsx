@@ -28,6 +28,12 @@ const Sidebar = ({ open, onClose }) => {
 
   const initial = (user?.username || "U").charAt(0).toUpperCase();
 
+  const closeOnMobile = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      onClose();
+    }
+  };
+
   return (
     <>
       <div
@@ -39,7 +45,11 @@ const Sidebar = ({ open, onClose }) => {
       />
 
       <aside
-        className={`nb-sidebar fixed inset-y-0 left-0 z-50 flex w-72 flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        id="app-sidebar"
+        aria-label="Main navigation"
+        aria-hidden={!open}
+        inert={!open}
+        className={`nb-sidebar fixed inset-y-0 left-0 z-50 flex w-72 flex-col transition-transform duration-300 ease-in-out ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -47,7 +57,7 @@ const Sidebar = ({ open, onClose }) => {
           <NavLink
             to="/home"
             className="group flex items-center gap-3"
-            onClick={onClose}
+            onClick={closeOnMobile}
           >
             <span className="nb-tile nb-tile-primary h-11 w-11">
               <img src={logo} alt="" className="h-6 w-6" />
@@ -63,7 +73,7 @@ const Sidebar = ({ open, onClose }) => {
           </NavLink>
 
           <button
-            className="nb-btn nb-btn-icon nb-btn-sm lg:!hidden"
+            className="nb-btn nb-btn-icon nb-btn-sm"
             onClick={onClose}
             aria-label="Close navigation"
           >
@@ -78,7 +88,7 @@ const Sidebar = ({ open, onClose }) => {
               <li key={to}>
                 <NavLink
                   to={to}
-                  onClick={onClose}
+                  onClick={closeOnMobile}
                   className={({ isActive }) =>
                     `nb-navlink ${isActive ? "is-active" : ""}`
                   }
