@@ -31,7 +31,8 @@ const register = async (req, res) => {
       token: generateToken(user._id),
       username: user.username,
       studentID: user.studentID,
-      collegeName: user.collegeName
+      collegeName: user.collegeName,
+      role: user.role || "student"
     });
 
   } catch (err) {
@@ -71,7 +72,7 @@ const login = async (req, res) => {
 
     const token = generateToken(user._id)
 
-    res.json({ token, username: user.username, studentID: user.studentID, collegeName: user.collegeName });
+    res.json({ token, username: user.username, studentID: user.studentID, collegeName: user.collegeName, role: user.role || "student" });
 
   } catch (err) {
 
@@ -96,7 +97,8 @@ const getMe = async (req, res) => {
     res.json({
       username: user.username,
       studentID: user.studentID,
-      collegeName: user.collegeName
+      collegeName: user.collegeName,
+      role: user.role || "student"
     })
 
   } catch (err) {

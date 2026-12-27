@@ -5,6 +5,7 @@ import Profile from "./pages/dashboard/Profile";
 import LandingLogin from "./pages/auth/LandingLogin";
 import Lectures  from "./pages/learning/Lectures";
 import Assignments from "./pages/learning/Assignments";
+import Tutor from "./pages/learning/Tutor";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayouts from "./layouts/DashboardLayouts";
 import Register from "./pages/auth/LandingRegi";
@@ -29,6 +30,7 @@ function App() {
                                                             <Lectures />
                                                         </SubjectProvider>} />
               <Route path="/learning/assignments" element={<Assignments />} />
+              <Route path="/learning/tutor" element={<Tutor />} />
               <Route path="/profile" element={<Profile />} />
             </Route>
           </Routes>

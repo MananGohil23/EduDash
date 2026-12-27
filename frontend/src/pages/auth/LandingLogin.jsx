@@ -45,6 +45,7 @@ const LandingLogin = () => {
         username: data.username,
         studentID: data.studentID,
         collegeName: data.collegeName,
+        role: data.role,
       });
 
       navigate("/home");

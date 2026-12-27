@@ -22,6 +22,12 @@ const userSchema = new mongoose.Schema({
   collegeName: {
     type: String,
     default: "Dwarkadas J. Sanghvi College of Engineering"
+  },
+
+  role: {
+    type: String,
+    enum: ["student", "admin"],
+    default: "student"
   }
 
 })

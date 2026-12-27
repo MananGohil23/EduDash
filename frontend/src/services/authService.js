@@ -1,6 +1,7 @@
 import axios from 'axios'
+import { API_ROOT } from './apiConfig'
 
-const API = 'https://edudash-hyka.onrender.com/api/auth'
+const API = `${API_ROOT}/auth`
 
 export const loginUser = async (userData) => {
 

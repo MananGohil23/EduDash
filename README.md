@@ -77,6 +77,7 @@ EduDash/
 | 📊 **Attendance** | Upload your institution's PDF attendance report — get instant subject-wise breakdown, percentages, and a ≤75% shortage warning |
 | 📝 **Assignments** | Create assignments with title, subject, description & due date; mark as submitted; overdue detection |
 | 🎥 **Lectures** | Subject-wise YouTube playlist integration for 7 subjects — chapter & subtopic navigation with embedded player |
+| 🤖 **AI Tutor** | RAG tutor grounded in admin-uploaded textbooks and each student's own PDF/TXT/MD notes, with streamed answers and page citations (Groq for generation, Gemini embeddings); admins can create custom categories (e.g. Research Papers) that act as upload labels and chat filters |
 | 👤 **Profile** | Student profile management |
 | 🛡️ **Protected Routes** | Route guards — unauthenticated users are redirected to login |
 | 💾 **Session Persistence** | Attendance data and user info persist in `sessionStorage` across page reloads |
@@ -147,6 +148,21 @@ Create a `.env` file in the `backend/` directory:
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_super_secret_key
+
+# AI Tutor (see backend/.env.example for optional tuning)
+GROQ_API_KEY=your_groq_api_key
+GEMINI_API_KEY=your_google_ai_studio_key
+ADMIN_USERNAME=your_edudash_username
+```
+
+`ADMIN_USERNAME` is promoted to the admin role on server start, which unlocks
+uploading shared textbooks (`scope=global`) and seeding the textbook corpus
+from the command line:
+
+```bash
+node scripts/ingestTextbook.js path/to/book.pdf --subject 1 --title "Physics Textbook" --chapter 0
+# or file a document under a custom category (created on demand)
+node scripts/ingestTextbook.js path/to/paper.pdf --category "Research Papers" --title "Paper title"
 ```
 
 Create an `uploads/` folder (used by Multer to store uploaded PDFs):
@@ -176,6 +192,8 @@ Create a `.env` file in the `frontend/` directory:
 
 ```env
 REACT_APP_YOUTUBE_API_KEY=your_youtube_data_api_v3_key
+# Optional — defaults to the deployed Render backend
+# REACT_APP_API_URL=http://localhost:5000/api
 ```
 
 Start the app:
@@ -213,6 +231,19 @@ npm start
 | `PUT` | `/api/assignments/:id` | Mark an assignment as Submitted | ✅ |
 | `DELETE` | `/api/assignments/:id` | Delete an assignment | ✅ |
 
+### AI Tutor — `/api/tutor`
+
+| Method | Endpoint | Description | Auth Required |
+|---|---|---|---|
+| `POST` | `/api/tutor/documents` | Upload a PDF/TXT/MD (`multipart/form-data`, field `file`). Optional: `title`, `subjectId` + `chapterIndex`, OR `categoryId` (existing custom category) / `categoryName` (admins only — creates the category if new), and `scope=global` (admins only). Returns `202` and processes in the background. | ✅ |
+| `GET` | `/api/tutor/documents` | List visible documents (shared textbooks + your own) with ingestion status | ✅ |
+| `DELETE` | `/api/tutor/documents/:id` | Delete a document and its indexed passages | ✅ |
+| `POST` | `/api/tutor/documents/:id/reprocess` | Retry ingestion for a failed document | ✅ |
+| `GET` | `/api/tutor/categories` | List custom categories (shared filters such as "Research Papers") | ✅ |
+| `POST` | `/api/tutor/categories` | Create a custom category (`{ name }`). Admins only. | ✅ |
+| `DELETE` | `/api/tutor/categories/:id` | Delete an unused custom category. Admins only. | ✅ |
+| `POST` | `/api/tutor/chat` | Ask a question (`{ message, subjectId?, categoryId?, documentIds?, history? }`). Filter: omit both = all sources; `subjectId` number = only that subject; `subjectId: "none"` = only documents with no subject or category; `categoryId` = only that custom category. Returns a Server-Sent Events stream: `sources`, `delta`, `done`, `error`. | ✅ |
+
 All protected routes require an `Authorization: Bearer <token>` header.
 
 ---
@@ -227,6 +258,7 @@ All protected routes require an `Authorization: Bearer <token>` header.
 | `/attendance` | Attendance PDF Upload & Analytics | ✅ |
 | `/learning/lectures` | Subject Lecture Viewer | ✅ |
 | `/learning/assignments` | Assignment Tracker | ✅ |
+| `/learning/tutor` | AI Tutor (library + grounded chat) | ✅ |
 | `/profile` | Student Profile | ✅ |
 
 ---

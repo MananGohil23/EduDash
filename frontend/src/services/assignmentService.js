@@ -1,74 +1,36 @@
 import axios from "axios";
+import { API_ROOT, authHeaders } from "./apiConfig";
 
-const API =
-"https://edudash-hyka.onrender.com/api/assignments";
+const API = `${API_ROOT}/assignments`;
 
-const getToken = () =>
-    sessionStorage.getItem("token");
-
-export const getAssignments =
-async () => {
-
-    const response =
-        await axios.get(API, {
-            headers: {
-                Authorization:
-                `Bearer ${getToken()}`
-            }
-        });
+export const getAssignments = async () => {
+    const response = await axios.get(API, {
+        headers: authHeaders()
+    });
 
     return response.data;
 };
 
-export const createAssignment =
-async (assignmentData) => {
-
-    const response =
-        await axios.post(
-            API,
-            assignmentData,
-            {
-                headers: {
-                    Authorization:
-                    `Bearer ${getToken()}`
-                }
-            }
-        );
+export const createAssignment = async (assignmentData) => {
+    const response = await axios.post(API, assignmentData, {
+        headers: authHeaders()
+    });
 
     return response.data;
 };
 
-export const submitAssignment =
-async (id) => {
-
-    const response =
-        await axios.put(
-            `${API}/${id}`,
-            {},
-            {
-                headers: {
-                    Authorization:
-                    `Bearer ${getToken()}`
-                }
-            }
-        );
+export const submitAssignment = async (id) => {
+    const response = await axios.put(`${API}/${id}`, {}, {
+        headers: authHeaders()
+    });
 
     return response.data;
 };
 
-export const deleteAssignment =
-async (id) => {
-
-    const response =
-        await axios.delete(
-            `${API}/${id}`,
-            {
-                headers: {
-                    Authorization:
-                    `Bearer ${getToken()}`
-                }
-            }
-        );
+export const deleteAssignment = async (id) => {
+    const response = await axios.delete(`${API}/${id}`, {
+        headers: authHeaders()
+    });
 
     return response.data;
 };

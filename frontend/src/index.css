@@ -751,6 +751,167 @@ html.dark .nb-overlay {
   box-shadow: var(--nb-shadow-lg);
 }
 
+/* ---------- Tutor chat Markdown ---------- */
+.nb-markdown {
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.nb-markdown > :first-child {
+  margin-top: 0;
+}
+
+.nb-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.nb-markdown > * + * {
+  margin-top: 0.6em;
+}
+
+.nb-markdown h1,
+.nb-markdown h2,
+.nb-markdown h3,
+.nb-markdown h4,
+.nb-markdown h5,
+.nb-markdown h6 {
+  margin: 0.95em 0 0;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--nb-ink);
+}
+
+.nb-markdown h1 {
+  font-size: 1.2em;
+}
+
+.nb-markdown h2 {
+  font-size: 1.12em;
+}
+
+.nb-markdown h3,
+.nb-markdown h4,
+.nb-markdown h5,
+.nb-markdown h6 {
+  font-size: 1.04em;
+}
+
+.nb-markdown p {
+  margin: 0;
+}
+
+.nb-markdown ul,
+.nb-markdown ol {
+  margin: 0.45em 0 0;
+  padding-left: 1.4em;
+}
+
+.nb-markdown ul {
+  list-style: disc;
+}
+
+.nb-markdown ol {
+  list-style: decimal;
+}
+
+.nb-markdown li + li {
+  margin-top: 0.22em;
+}
+
+.nb-markdown li > p {
+  margin: 0;
+}
+
+.nb-markdown li > ul,
+.nb-markdown li > ol {
+  margin-top: 0.22em;
+}
+
+.nb-markdown li::marker {
+  font-weight: 800;
+  color: var(--nb-secondary);
+}
+
+.nb-markdown strong {
+  font-weight: 800;
+}
+
+.nb-markdown em {
+  font-style: italic;
+}
+
+.nb-markdown a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.nb-markdown code {
+  padding: 0.06em 0.32em;
+  border: 2px solid var(--nb-line);
+  border-radius: 4px;
+  background: var(--nb-surface-2);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: 0.92em;
+}
+
+.nb-markdown pre {
+  margin: 0.5em 0 0;
+  padding: 0.75em 0.85em;
+  overflow-x: auto;
+  border: 3px solid var(--nb-line);
+  border-radius: var(--nb-radius-sm);
+  background: var(--nb-surface-2);
+}
+
+.nb-markdown pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.nb-markdown blockquote {
+  margin: 0.5em 0 0;
+  padding: 0.1em 0 0.1em 0.8em;
+  border-left: 4px solid var(--nb-secondary);
+  color: var(--nb-muted);
+}
+
+.nb-markdown hr {
+  margin: 0.8em 0;
+  border: 0;
+  border-top: 3px solid var(--nb-line);
+}
+
+.nb-markdown table {
+  display: block;
+  max-width: 100%;
+  margin-top: 0.5em;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.nb-markdown th,
+.nb-markdown td {
+  padding: 0.35em 0.55em;
+  border: 2px solid var(--nb-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.nb-markdown th {
+  background: var(--nb-surface-2);
+  font-weight: 800;
+}
+
 /* ---------- Motion ---------- */
 @keyframes nb-fade-up {
   0% {

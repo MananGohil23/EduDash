@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import { useAttendance } from "../../context/AttendanceContext";
 import { getMissable, formatMissable } from "../../utils/attendance";
+import { API_ROOT, authHeaders } from "../../services/apiConfig";
 
 const Attendance = () => {
   const { attendanceData, setAttendanceData } = useAttendance();
@@ -69,12 +70,10 @@ const Attendance = () => {
       formData.append("attendanceFile", file);
 
       const res = await axios.post(
-        "https://edudash-hyka.onrender.com/api/attendance/upload",
+        `${API_ROOT}/attendance/upload`,
         formData,
         {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          },
+          headers: authHeaders(),
         }
       );
 

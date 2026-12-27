@@ -11,6 +11,9 @@ const authRoutes = require('./routes/authRoutes')
 
 const assignmentRoutes = require("./routes/assignmentRoutes");
 
+const tutorRoutes = require("./routes/tutorRoutes");
+const bootstrapAdmin = require("./utils/bootstrapAdmin");
+
 const app = express()
 
 app.use(cors())
@@ -23,6 +26,8 @@ app.use("/api/attendance", attendanceRoutes);
 
 app.use("/api/assignments", assignmentRoutes);
 
+app.use("/api/tutor", tutorRoutes);
+
 app.get('/', (req, res) => {
   res.json({ message: 'Backend running' })
 })
@@ -33,6 +38,8 @@ const startServer = async () => {
   try {
 
     await connectDB()
+
+    await bootstrapAdmin()
 
   } catch (err) {
 

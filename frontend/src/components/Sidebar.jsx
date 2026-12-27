@@ -5,6 +5,7 @@ import {
   FaClipboardCheck,
   FaVideo,
   FaTasks,
+  FaRobot,
   FaUser,
   FaSignOutAlt,
   FaTimes,
@@ -19,6 +20,7 @@ const navItems = [
   { to: "/attendance", label: "Attendance", icon: FaClipboardCheck },
   { to: "/learning/lectures", label: "Lectures", icon: FaVideo },
   { to: "/learning/assignments", label: "Assignments", icon: FaTasks },
+  { to: "/learning/tutor", label: "AI Tutor", icon: FaRobot },
   { to: "/profile", label: "Profile", icon: FaUser },
 ];
 
