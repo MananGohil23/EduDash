@@ -239,8 +239,8 @@ npm start
 |---|---|---|---|
 | `POST` | `/api/tutor/documents` | Upload a PDF/TXT/MD (`multipart/form-data`, field `file`). Optional: `title`, `subjectId` + `chapterIndex`, OR `categoryId` (existing custom category) / `categoryName` (admins only — creates the category if new), and `scope=global` (admins only). Returns `202` and processes in the background. | ✅ |
 | `GET` | `/api/tutor/documents` | List visible documents (shared textbooks + your own) with ingestion status | ✅ |
-| `DELETE` | `/api/tutor/documents/:id` | Delete a document and its indexed passages (admins only) | ✅ |
-| `POST` | `/api/tutor/documents/:id/reprocess` | Retry ingestion for a failed document (admins only) | ✅ |
+| `DELETE` | `/api/tutor/documents/:id` | Delete a document and its indexed passages (admin-uploaded docs: admins only; user-uploaded docs: owner only) | ✅ |
+| `POST` | `/api/tutor/documents/:id/reprocess` | Retry ingestion for a failed document (admin-uploaded docs: admins only; user-uploaded docs: owner only) | ✅ |
 | `GET` | `/api/tutor/categories` | List custom categories (shared filters such as "Research Papers") | ✅ |
 | `POST` | `/api/tutor/categories` | Create a custom category (`{ name }`). Admins only. | ✅ |
 | `DELETE` | `/api/tutor/categories/:id` | Delete an unused custom category. Admins only. | ✅ |

@@ -56,10 +56,12 @@ const loadUser = (id) => User.findById(id).select("role").lean();
 
 const isAdmin = (user) => user?.role === "admin";
 
-// Only admins can edit the library (delete documents or retry ingestion).
+// Admin-uploaded (global) documents can only be edited by admins.
+// User-uploaded documents can only be edited by the student who owns them.
 const canManageDocument = (user, doc) =>
-  isAdmin(user) &&
-  (doc.scope === "global" || String(doc.ownerId) === String(user._id));
+  doc.scope === "global"
+    ? isAdmin(user)
+    : String(doc.ownerId) === String(user._id);
 
 const parseSubject = (rawSubjectId) => {
   if (rawSubjectId === undefined || rawSubjectId === null || rawSubjectId === "") {
@@ -329,7 +331,10 @@ const listDocuments = async (req, res) => {
       .lean();
 
     res.json({
-      documents,
+      documents: documents.map((doc) => ({
+        ...doc,
+        canManage: canManageDocument(user, doc)
+      })),
       role: user.role || "student",
       canUploadGlobal: isAdmin(user),
       limits: {
@@ -355,13 +360,19 @@ const deleteDocument = async (req, res) => {
     const user = await loadUser(req.user.id);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    if (!isAdmin(user)) {
-      return res.status(403).json({ message: "Only admins can edit the library." });
-    }
-
     const doc = await Document.findById(id).select("scope ownerId").lean();
 
-    if (!doc || !canManageDocument(user, doc)) {
+    if (!doc) {
+      return res.status(404).json({ message: "Document not found" });
+    }
+
+    if (doc.scope === "global" && !isAdmin(user)) {
+      return res
+        .status(403)
+        .json({ message: "Only admins can edit admin-uploaded documents." });
+    }
+
+    if (!canManageDocument(user, doc)) {
       return res.status(404).json({ message: "Document not found" });
     }
 
@@ -386,13 +397,19 @@ const reprocessDocument = async (req, res) => {
     const user = await loadUser(req.user.id);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    if (!isAdmin(user)) {
-      return res.status(403).json({ message: "Only admins can edit the library." });
-    }
-
     const doc = await Document.findById(id).select("+rawPages");
 
-    if (!doc || !canManageDocument(user, doc)) {
+    if (!doc) {
+      return res.status(404).json({ message: "Document not found" });
+    }
+
+    if (doc.scope === "global" && !isAdmin(user)) {
+      return res
+        .status(403)
+        .json({ message: "Only admins can edit admin-uploaded documents." });
+    }
+
+    if (!canManageDocument(user, doc)) {
       return res.status(404).json({ message: "Document not found" });
     }
 

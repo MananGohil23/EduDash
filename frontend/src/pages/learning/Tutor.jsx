@@ -711,6 +711,8 @@ const Tutor = () => {
 
   const renderDocument = (doc) => {
     const isBusy = busyId === doc._id;
+    // Admins manage admin-uploaded docs; users manage only their own uploads.
+    const canManage = Boolean(doc.canManage);
 
     const statusBadge =
       doc.status === "ready"
@@ -770,7 +772,7 @@ const Tutor = () => {
           </p>
         )}
 
-        {canUploadGlobal && (
+        {canManage && (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {doc.status === "failed" && (
               <button
@@ -1508,14 +1510,14 @@ const Tutor = () => {
 
               {!loadingDocs && textbooks.length > 0 && (
                 <div>
-                  <p className="nb-kicker mb-2">Textbooks</p>
+                  <p className="nb-kicker mb-2">Admin uploaded</p>
                   <ul className="space-y-2.5">{textbooks.map(renderDocument)}</ul>
                 </div>
               )}
 
               {!loadingDocs && myDocuments.length > 0 && (
                 <div>
-                  <p className="nb-kicker mb-2">My documents</p>
+                  <p className="nb-kicker mb-2">User uploaded</p>
                   <ul className="space-y-2.5">{myDocuments.map(renderDocument)}</ul>
                 </div>
               )}
@@ -1534,7 +1536,7 @@ const Tutor = () => {
           document.body
         )}
 
-      <section className="nb-card flex h-[calc(100vh-23rem)] min-h-[26rem] flex-col overflow-hidden sm:h-[calc(100vh-19rem)]">
+      <section className="nb-card flex h-[calc(100dvh-10rem)] min-h-[42rem] flex-col overflow-hidden">
           <div className="flex flex-wrap items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
             <span className="nb-tile nb-tile-secondary h-9 w-9 text-sm">
               <FaGraduationCap />
