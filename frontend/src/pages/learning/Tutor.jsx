@@ -20,6 +20,7 @@ import {
   FaCheck,
   FaPen,
 } from "react-icons/fa";
+import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SUBJECTS } from "../../subjects/subjectData";
@@ -124,6 +125,7 @@ const Tutor = () => {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [chatFilter, setChatFilter] = useState("");
+  const [activePanel, setActivePanel] = useState(null);
   const messagesEndRef = useRef(null);
   const abortRef = useRef(null);
 
@@ -226,6 +228,30 @@ const Tutor = () => {
       abortRef.current?.abort();
     };
   }, []);
+
+  // Drawer behavior: lock page scroll and close on Escape while a panel is open.
+  useEffect(() => {
+    if (!activePanel) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setActivePanel(null);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activePanel]);
+
+  useEffect(() => {
+    if (!canUploadGlobal && activePanel === "categories") {
+      setActivePanel(null);
+    }
+  }, [canUploadGlobal, activePanel]);
 
   const textbooks = useMemo(
     () => documents.filter((doc) => doc.scope === "global"),
@@ -330,6 +356,8 @@ const Tutor = () => {
       setUpload({ ...emptyUpload, scope: canUploadGlobal ? upload.scope : "user" });
       if (fileInputRef.current) fileInputRef.current.value = "";
       await Promise.all([loadDocuments({ silent: true }), loadCategories()]);
+      // Show ingestion progress in the Library panel.
+      setActivePanel("library");
     } catch (err) {
       console.error(err);
       setUploadError(err.response?.data?.message || "Upload failed. Please try again.");
@@ -439,6 +467,7 @@ const Tutor = () => {
     setRenamingConversationId(null);
     setRenameDraft("");
     setConversationError("");
+    setActivePanel(null);
   };
 
   const handleOpenConversation = async (conversation) => {
@@ -466,6 +495,7 @@ const Tutor = () => {
       setConfirmDeleteConversationId(null);
       setRenamingConversationId(null);
       setRenameDraft("");
+      setActivePanel(null);
     } catch (err) {
       console.error(err);
       setConversationError(
@@ -740,75 +770,148 @@ const Tutor = () => {
           </p>
         )}
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          {doc.status === "failed" && (
-            <button
-              type="button"
-              onClick={() => handleReprocess(doc._id)}
-              disabled={isBusy}
-              className="nb-btn nb-btn-ink nb-btn-sm"
-            >
-              {isBusy ? (
-                <FaSpinner className="animate-spin" />
-              ) : (
-                <FaSyncAlt className="h-3 w-3" />
-              )}
-              Retry
-            </button>
-          )}
-
-          {confirmDeleteId === doc._id ? (
-            <>
+        {canUploadGlobal && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {doc.status === "failed" && (
               <button
                 type="button"
-                onClick={() => handleDelete(doc._id)}
+                onClick={() => handleReprocess(doc._id)}
                 disabled={isBusy}
-                className="nb-btn nb-btn-danger nb-btn-sm"
+                className="nb-btn nb-btn-ink nb-btn-sm"
               >
                 {isBusy ? (
                   <FaSpinner className="animate-spin" />
                 ) : (
-                  <FaTrash className="h-3 w-3" />
+                  <FaSyncAlt className="h-3 w-3" />
                 )}
-                Confirm delete
+                Retry
               </button>
+            )}
+
+            {confirmDeleteId === doc._id ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(doc._id)}
+                  disabled={isBusy}
+                  className="nb-btn nb-btn-danger nb-btn-sm"
+                >
+                  {isBusy ? (
+                    <FaSpinner className="animate-spin" />
+                  ) : (
+                    <FaTrash className="h-3 w-3" />
+                  )}
+                  Confirm delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(null)}
+                  disabled={isBusy}
+                  className="nb-btn nb-btn-sm"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={() => setConfirmDeleteId(null)}
-                disabled={isBusy}
-                className="nb-btn nb-btn-sm"
+                onClick={() => setConfirmDeleteId(doc._id)}
+                className="nb-btn nb-btn-delete nb-btn-sm"
+                aria-label={`Delete ${doc.title}`}
               >
-                Cancel
+                <FaTrash className="h-3 w-3" />
+                Delete
               </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDeleteId(doc._id)}
-              className="nb-btn nb-btn-delete nb-btn-sm"
-              aria-label={`Delete ${doc.title}`}
-            >
-              <FaTrash className="h-3 w-3" />
-              Delete
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </li>
     );
   };
 
+  const tabs = [
+    { id: "history", label: "History", icon: FaHistory, count: conversations.length },
+    { id: "upload", label: "Add material", icon: FaFileUpload },
+    { id: "library", label: "Library", icon: FaBook, count: documents.length },
+    ...(canUploadGlobal
+      ? [{ id: "categories", label: "Categories", icon: FaTags, count: categories.length }]
+      : []),
+  ];
+
+  const activePanelMeta =
+    {
+      history: {
+        title: "Chat history",
+        subtitle: `${conversations.length} of ${historyLimits.maxConversations} saved chats`,
+      },
+      upload: {
+        title: "Add material",
+        subtitle: `PDF, TXT or Markdown · up to ${limits.maxUploadMb || 25} MB`,
+      },
+      library: {
+        title: "Library",
+        subtitle: "Sources the tutor can search",
+      },
+      categories: {
+        title: "Categories",
+        subtitle: "Custom search filters for documents",
+      },
+    }[activePanel] || null;
+
+  const renderTabStrip = (inDrawer) => (
+    <div
+      role="tablist"
+      aria-label="Tutor tools"
+      className={
+        inDrawer
+          ? "flex flex-wrap items-center gap-1.5"
+          : "flex flex-wrap items-center gap-2"
+      }
+    >
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const selected = activePanel === tab.id;
+
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            aria-controls="tutor-tabpanel"
+            onClick={() =>
+              inDrawer
+                ? setActivePanel(tab.id)
+                : setActivePanel((current) =>
+                    current === tab.id ? null : tab.id
+                  )
+            }
+            className={`nb-btn nb-btn-sm ${selected ? "nb-btn-ink" : ""}`}
+          >
+            <Icon className="h-3 w-3" />
+            {tab.label}
+            {typeof tab.count === "number" && (
+              <span className="nb-mono rounded-brutal-sm border-2 border-current px-1 text-[10px] leading-tight">
+                {tab.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <section className="nb-card overflow-hidden">
-        <div className="flex flex-wrap items-center gap-4 p-6 sm:p-7">
-          <span className="nb-tile nb-tile-primary h-12 w-12 text-lg">
+        <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+          <span className="nb-tile nb-tile-primary h-10 w-10 text-base">
             <FaRobot />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="nb-h2 text-[24px]">AI Tutor</h1>
-            <p className="mt-1 text-[13px] text-muted">
-              Ask questions about your textbooks and uploaded notes. Answers cite
-              the exact source passages.
+            <h1 className="nb-h2 text-[21px]">AI Tutor</h1>
+            <p className="mt-0.5 text-[12px] text-muted">
+              Ask questions about your textbooks and notes. Answers cite the exact sources.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -820,8 +923,50 @@ const Tutor = () => {
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:items-start">
-        <aside className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {renderTabStrip(false)}
+        <button
+          type="button"
+          onClick={handleNewChat}
+          disabled={sending}
+          className="nb-btn nb-btn-primary nb-btn-sm"
+        >
+          <FaPlus className="h-3 w-3" /> New chat
+        </button>
+      </div>
+
+      {activePanel &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activePanelMeta ? activePanelMeta.title : "Tutor panel"}
+          >
+            <div
+              className="nb-overlay absolute inset-0"
+              onClick={() => setActivePanel(null)}
+              aria-hidden="true"
+            />
+            <aside
+              id="tutor-tabpanel"
+              role="tabpanel"
+              className="nb-drawer nb-animate-in absolute right-0 top-0 flex h-full w-full max-w-[27rem] flex-col overflow-hidden"
+            >
+              <div className="flex items-center gap-2 border-b-[3px] border-line bg-surface-2 px-4 py-3">
+                <div className="min-w-0 flex-1">{renderTabStrip(true)}</div>
+                <button
+                  type="button"
+                  onClick={() => setActivePanel(null)}
+                  className="nb-btn nb-btn-icon nb-btn-sm shrink-0"
+                  aria-label="Close panel"
+                >
+                  <FaTimes />
+                </button>
+              </div>
+
+              <div className="flex-1 space-y-4 overflow-y-auto p-4">
+                {activePanel === "history" && (
           <section className="nb-card overflow-hidden">
             <div className="flex items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
               <span className="nb-tile nb-tile-secondary h-9 w-9 text-sm">
@@ -864,7 +1009,7 @@ const Tutor = () => {
               )}
 
               {!loadingConversations && conversations.length > 0 && (
-                <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                <ul className="space-y-2.5 pr-1">
                   {conversations.map((conversation) => {
                     const isActive = activeConversationId === conversation._id;
                     const isRenaming = renamingConversationId === conversation._id;
@@ -1005,7 +1150,9 @@ const Tutor = () => {
               )}
             </div>
           </section>
+                )}
 
+                {activePanel === "upload" && (
           <section className="nb-card overflow-hidden">
             <div className="flex items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
               <span className="nb-tile nb-tile-primary h-9 w-9 text-sm">
@@ -1228,8 +1375,9 @@ const Tutor = () => {
               </p>
             </form>
           </section>
+                )}
 
-          {canUploadGlobal && (
+                {activePanel === "categories" && canUploadGlobal && (
             <section className="nb-card overflow-hidden">
               <div className="flex items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
                 <span className="nb-tile nb-tile-warning h-9 w-9 text-sm">
@@ -1315,6 +1463,7 @@ const Tutor = () => {
             </section>
           )}
 
+                {activePanel === "library" && (
           <section className="nb-card overflow-hidden">
             <div className="flex items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
               <span className="nb-tile nb-tile-secondary h-9 w-9 text-sm">
@@ -1378,9 +1527,14 @@ const Tutor = () => {
               )}
             </div>
           </section>
-        </aside>
+                )}
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
 
-        <section className="nb-card flex min-h-[36rem] flex-col overflow-hidden">
+      <section className="nb-card flex h-[calc(100vh-23rem)] min-h-[26rem] flex-col overflow-hidden sm:h-[calc(100vh-19rem)]">
           <div className="flex flex-wrap items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
             <span className="nb-tile nb-tile-secondary h-9 w-9 text-sm">
               <FaGraduationCap />
@@ -1430,10 +1584,7 @@ const Tutor = () => {
             </div>
           </div>
 
-          <div
-            className="flex-1 space-y-4 overflow-y-auto p-5"
-            style={{ maxHeight: "34rem" }}
-          >
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
             {messages.length === 0 && (
               <div className="space-y-4">
                 <div className="nb-note">
@@ -1441,7 +1592,7 @@ const Tutor = () => {
                   <span>
                     {readyCount > 0
                       ? "Ask about anything covered in your textbooks and documents. The tutor answers only from those sources and shows which passages it used."
-                      : "Your library has no ready documents yet. Upload a PDF, TXT or Markdown file on the left, then ask a question."}
+                      : "Your library has no ready documents yet. Use the Add material tab above to upload a PDF, TXT or Markdown file, then ask a question."}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1561,8 +1712,7 @@ const Tutor = () => {
               details against your textbook. {limits.dailyChats} questions per day.
             </p>
           </form>
-        </section>
-      </div>
+      </section>
     </div>
   );
 };

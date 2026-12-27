@@ -56,10 +56,10 @@ const loadUser = (id) => User.findById(id).select("role").lean();
 
 const isAdmin = (user) => user?.role === "admin";
 
+// Only admins can edit the library (delete documents or retry ingestion).
 const canManageDocument = (user, doc) =>
-  doc.scope === "global"
-    ? isAdmin(user)
-    : String(doc.ownerId) === String(user._id);
+  isAdmin(user) &&
+  (doc.scope === "global" || String(doc.ownerId) === String(user._id));
 
 const parseSubject = (rawSubjectId) => {
   if (rawSubjectId === undefined || rawSubjectId === null || rawSubjectId === "") {
@@ -355,6 +355,10 @@ const deleteDocument = async (req, res) => {
     const user = await loadUser(req.user.id);
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    if (!isAdmin(user)) {
+      return res.status(403).json({ message: "Only admins can edit the library." });
+    }
+
     const doc = await Document.findById(id).select("scope ownerId").lean();
 
     if (!doc || !canManageDocument(user, doc)) {
@@ -381,6 +385,10 @@ const reprocessDocument = async (req, res) => {
 
     const user = await loadUser(req.user.id);
     if (!user) return res.status(404).json({ message: "User not found" });
+
+    if (!isAdmin(user)) {
+      return res.status(403).json({ message: "Only admins can edit the library." });
+    }
 
     const doc = await Document.findById(id).select("+rawPages");
 
