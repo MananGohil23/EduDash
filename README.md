@@ -77,7 +77,7 @@ EduDash/
 | 📊 **Attendance** | Upload your institution's PDF attendance report — get instant subject-wise breakdown, percentages, and a ≤75% shortage warning |
 | 📝 **Assignments** | Create assignments with title, subject, description & due date; mark as submitted; overdue detection |
 | 🎥 **Lectures** | Subject-wise YouTube playlist integration for 7 subjects — chapter & subtopic navigation with embedded player |
-| 🤖 **AI Tutor** | RAG tutor grounded in admin-uploaded textbooks and each student's own PDF/TXT/MD notes, with streamed answers and page citations (Groq for generation, Gemini embeddings); admins can create custom categories (e.g. Research Papers) that act as upload labels and chat filters |
+| 🤖 **AI Tutor** | RAG tutor grounded in admin-uploaded textbooks and each student's own PDF/TXT/MD notes, with streamed Markdown answers and page citations (Groq for generation, Gemini embeddings); admins can create custom categories (e.g. Research Papers) that act as upload labels and chat filters; per-user saved chat history with resume, rename and delete (capped at 50 chats/user and 200 messages/chat by default) |
 | 👤 **Profile** | Student profile management |
 | 🛡️ **Protected Routes** | Route guards — unauthenticated users are redirected to login |
 | 💾 **Session Persistence** | Attendance data and user info persist in `sessionStorage` across page reloads |
@@ -157,7 +157,9 @@ ADMIN_USERNAME=your_edudash_username
 
 `ADMIN_USERNAME` is promoted to the admin role on server start, which unlocks
 uploading shared textbooks (`scope=global`) and seeding the textbook corpus
-from the command line:
+from the command line. Optional chat-history caps: `TUTOR_MAX_CONVERSATIONS=50`
+per user (oldest chat is auto-removed when exceeded) and `TUTOR_MAX_MESSAGES=200`
+per chat.
 
 ```bash
 node scripts/ingestTextbook.js path/to/book.pdf --subject 1 --title "Physics Textbook" --chapter 0
@@ -242,7 +244,11 @@ npm start
 | `GET` | `/api/tutor/categories` | List custom categories (shared filters such as "Research Papers") | ✅ |
 | `POST` | `/api/tutor/categories` | Create a custom category (`{ name }`). Admins only. | ✅ |
 | `DELETE` | `/api/tutor/categories/:id` | Delete an unused custom category. Admins only. | ✅ |
-| `POST` | `/api/tutor/chat` | Ask a question (`{ message, subjectId?, categoryId?, documentIds?, history? }`). Filter: omit both = all sources; `subjectId` number = only that subject; `subjectId: "none"` = only documents with no subject or category; `categoryId` = only that custom category. Returns a Server-Sent Events stream: `sources`, `delta`, `done`, `error`. | ✅ |
+| `GET` | `/api/tutor/conversations` | List your saved chats (`title`, `updatedAt`, `messageCount`, last filter) | ✅ |
+| `GET` | `/api/tutor/conversations/:id` | Load one saved chat with its messages and citation metadata | ✅ |
+| `PATCH` | `/api/tutor/conversations/:id` | Rename a chat (`{ title }`) | ✅ |
+| `DELETE` | `/api/tutor/conversations/:id` | Delete a chat | ✅ |
+| `POST` | `/api/tutor/chat` | Ask a question (`{ message, subjectId?, categoryId?, conversationId?, documentIds?, history? }`). Omit `conversationId` to start a new saved chat; include it to continue an owned chat (the server uses the saved messages as model history). Filter: omit both = all sources; `subjectId` number = only that subject; `subjectId: "none"` = only documents with no subject or category; `categoryId` = only that custom category. Returns a Server-Sent Events stream: `conversation`, `sources`, `delta`, `done`, `error`. | ✅ |
 
 All protected routes require an `Authorization: Bearer <token>` header.
 

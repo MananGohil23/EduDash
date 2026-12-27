@@ -47,6 +47,36 @@ export const uploadTutorDocument = async ({
   return response.data;
 };
 
+export const getTutorConversations = async () => {
+  const response = await axios.get(`${API}/conversations`, {
+    headers: authHeaders(),
+  });
+  return response.data;
+};
+
+export const getTutorConversation = async (id) => {
+  const response = await axios.get(`${API}/conversations/${id}`, {
+    headers: authHeaders(),
+  });
+  return response.data;
+};
+
+export const renameTutorConversation = async (id, title) => {
+  const response = await axios.patch(
+    `${API}/conversations/${id}`,
+    { title },
+    { headers: authHeaders() }
+  );
+  return response.data;
+};
+
+export const deleteTutorConversation = async (id) => {
+  const response = await axios.delete(`${API}/conversations/${id}`, {
+    headers: authHeaders(),
+  });
+  return response.data;
+};
+
 export const getTutorCategories = async () => {
   const response = await axios.get(`${API}/categories`, {
     headers: authHeaders(),
@@ -93,8 +123,10 @@ export const streamTutorChat = async ({
   message,
   subjectId,
   categoryId,
+  conversationId,
   history,
   signal,
+  onConversation,
   onSources,
   onDelta,
 }) => {
@@ -108,6 +140,7 @@ export const streamTutorChat = async ({
       message,
       subjectId: subjectId || undefined,
       categoryId: categoryId || undefined,
+      conversationId: conversationId || undefined,
       history,
     }),
     signal,
@@ -142,7 +175,9 @@ export const streamTutorChat = async ({
 
     try {
       const event = JSON.parse(payload);
-      if (event.type === "sources") {
+      if (event.type === "conversation") {
+        onConversation?.(event);
+      } else if (event.type === "sources") {
         onSources?.(event.sources || []);
       } else if (event.type === "delta" && event.text) {
         onDelta?.(event.text);

@@ -9,6 +9,10 @@ const {
   listCategories,
   createCategory,
   deleteCategory,
+  listConversations,
+  getConversation,
+  renameConversation,
+  deleteConversation,
   chat
 } = require("../controllers/tutorController");
 
@@ -54,6 +58,10 @@ router.post("/documents/:id/reprocess", protect, reprocessDocument);
 router.get("/categories", protect, listCategories);
 router.post("/categories", protect, createCategory);
 router.delete("/categories/:id", protect, deleteCategory);
+router.get("/conversations", protect, listConversations);
+router.get("/conversations/:id", protect, getConversation);
+router.patch("/conversations/:id", protect, renameConversation);
+router.delete("/conversations/:id", protect, deleteConversation);
 router.post("/chat", protect, chat);
 
 module.exports = router;

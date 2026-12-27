@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Document = require("../models/Document");
 const Chunk = require("../models/Chunk");
 const Category = require("../models/Category");
+const Conversation = require("../models/Conversation");
 const User = require("../models/User");
 const TUTOR_SUBJECTS = require("../utils/tutorSubjects");
 const {
@@ -24,6 +25,14 @@ const STALE_PROCESSING_MS =
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_HISTORY_MESSAGES = 6;
 const DAILY_CHAT_LIMIT = Number(process.env.TUTOR_DAILY_LIMIT || 20);
+
+// Chat history caps
+const MAX_CONVERSATIONS = Number(process.env.TUTOR_MAX_CONVERSATIONS || 50);
+const MAX_MESSAGES_PER_CONVERSATION = Number(
+  process.env.TUTOR_MAX_MESSAGES || 200
+);
+const MAX_TITLE_CHARS = 70;
+const MAX_ASSISTANT_CHARS = 12000;
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -553,6 +562,63 @@ const sanitizeHistory = (history) => {
     }));
 };
 
+const makeConversationTitle = (question) => {
+  const clean = String(question || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "New chat";
+  return clean.length <= MAX_TITLE_CHARS
+    ? clean
+    : `${clean.slice(0, MAX_TITLE_CHARS - 1).trimEnd()}…`;
+};
+
+const historyFromConversation = (messages) => {
+  if (!Array.isArray(messages)) return [];
+
+  return messages
+    .filter(
+      (message) =>
+        message &&
+        (message.role === "user" || message.role === "assistant") &&
+        !message.error &&
+        typeof message.content === "string" &&
+        message.content.trim()
+    )
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map((message) => ({
+      role: message.role,
+      content: message.content.trim().slice(0, MAX_MESSAGE_CHARS)
+    }));
+};
+
+const toSourceMeta = (sources) =>
+  sources.map((source) => ({
+    index: source.index,
+    documentId: source.documentId,
+    title: source.title,
+    page: source.page ?? null,
+    subjectName: source.subjectName || "",
+    categoryName: source.categoryName || "",
+    scope: source.scope
+  }));
+
+// Deletes the user's oldest conversations so a new one stays within the cap.
+const enforceConversationCap = async (userId) => {
+  const total = await Conversation.countDocuments({ userId });
+  if (total < MAX_CONVERSATIONS) return;
+
+  const excess = total - MAX_CONVERSATIONS + 1;
+  const oldest = await Conversation.find({ userId })
+    .sort({ updatedAt: 1 })
+    .limit(excess)
+    .select("_id")
+    .lean();
+
+  if (oldest.length) {
+    await Conversation.deleteMany({
+      _id: { $in: oldest.map((conversation) => conversation._id) }
+    });
+  }
+};
+
 const escapeAttr = (value) =>
   String(value || "")
     .replace(/&/g, "&amp;")
@@ -584,9 +650,146 @@ Sources:
 ${blocks.join("\n\n")}`;
 };
 
+const listConversations = async (req, res) => {
+  try {
+    const userId = new mongoose.Types.ObjectId(String(req.user.id));
+
+    const conversations = await Conversation.aggregate([
+      { $match: { userId } },
+      { $sort: { updatedAt: -1 } },
+      {
+        $project: {
+          title: 1,
+          subjectId: 1,
+          categoryId: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          messageCount: { $size: "$messages" }
+        }
+      }
+    ]);
+
+    res.json({
+      conversations,
+      limits: {
+        maxConversations: MAX_CONVERSATIONS,
+        maxMessages: MAX_MESSAGES_PER_CONVERSATION
+      }
+    });
+  } catch (err) {
+    console.error("[tutor] list conversations error:", err);
+    res
+      .status(500)
+      .json({ message: "Could not load your chat history. Please try again." });
+  }
+};
+
+const getConversation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    const conversation = await Conversation.findOne({
+      _id: id,
+      userId: req.user.id
+    }).lean();
+
+    if (!conversation) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    res.json({ conversation });
+  } catch (err) {
+    console.error("[tutor] get conversation error:", err);
+    res
+      .status(500)
+      .json({ message: "Could not load this chat. Please try again." });
+  }
+};
+
+const renameConversation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    const title =
+      typeof req.body?.title === "string"
+        ? req.body.title.replace(/\s+/g, " ").trim()
+        : "";
+
+    if (!title) {
+      return res.status(400).json({ message: "Title cannot be empty." });
+    }
+
+    if (title.length > 80) {
+      return res
+        .status(400)
+        .json({ message: "Title must be 80 characters or fewer." });
+    }
+
+    const conversation = await Conversation.findOneAndUpdate(
+      { _id: id, userId: req.user.id },
+      { $set: { title } },
+      { returnDocument: "after" }
+    )
+      .select("title updatedAt")
+      .lean();
+
+    if (!conversation) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    res.json({ conversation });
+  } catch (err) {
+    console.error("[tutor] rename conversation error:", err);
+    res
+      .status(500)
+      .json({ message: "Could not rename this chat. Please try again." });
+  }
+};
+
+const deleteConversation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    const deleted = await Conversation.findOneAndDelete({
+      _id: id,
+      userId: req.user.id
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    res.json({ message: "Conversation deleted", id });
+  } catch (err) {
+    console.error("[tutor] delete conversation error:", err);
+    res
+      .status(500)
+      .json({ message: "Could not delete this chat. Please try again." });
+  }
+};
+
 const chat = async (req, res) => {
   try {
-    const { message, subjectId, categoryId, documentIds, history } = req.body || {};
+    const {
+      message,
+      subjectId,
+      categoryId,
+      documentIds,
+      history,
+      conversationId
+    } = req.body || {};
 
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ message: "Type a question first." });
@@ -609,6 +812,37 @@ const chat = async (req, res) => {
       return res.status(429).json({
         message: `You've reached today's tutor limit (${DAILY_CHAT_LIMIT} questions). Try again tomorrow.`
       });
+    }
+
+    // A supplied conversationId resumes an owned chat; omit it to start a new one.
+    let existingConversation = null;
+
+    if (
+      conversationId !== undefined &&
+      conversationId !== null &&
+      conversationId !== ""
+    ) {
+      if (!mongoose.isValidObjectId(conversationId)) {
+        return res.status(404).json({ message: "Conversation not found." });
+      }
+
+      existingConversation = await Conversation.findOne({
+        _id: conversationId,
+        userId: user._id
+      });
+
+      if (!existingConversation) {
+        return res.status(404).json({ message: "Conversation not found." });
+      }
+
+      if (
+        existingConversation.messages.length + 2 >
+        MAX_MESSAGES_PER_CONVERSATION
+      ) {
+        return res.status(409).json({
+          message: `This chat has reached its maximum length (${MAX_MESSAGES_PER_CONVERSATION} messages). Start a new chat to continue.`
+        });
+      }
     }
 
     const hasCategoryField =
@@ -652,6 +886,12 @@ const chat = async (req, res) => {
       subjectFilter = value;
     }
 
+    // Saved messages are the source of truth for an existing chat; the client
+    // history fallback only applies to legacy callers starting a new chat.
+    const modelHistory = existingConversation
+      ? historyFromConversation(existingConversation.messages)
+      : sanitizeHistory(history);
+
     let sources;
 
     try {
@@ -683,13 +923,90 @@ const chat = async (req, res) => {
       if (typeof res.flushHeaders === "function") res.flushHeaders();
     };
 
-    if (!sources.length) {
-      startStream();
-      writeEvent({ type: "sources", sources: [] });
+    // ---- conversation persistence helpers ----
+    let activeConversation = existingConversation;
+    let assistantSaved = false;
+
+    const appendUserMessage = async () => {
+      const storedSubjectId = subjectFilter;
+      const storedCategoryId = categoryFilter
+        ? new mongoose.Types.ObjectId(categoryFilter)
+        : null;
+
+      if (!activeConversation) {
+        await enforceConversationCap(user._id);
+
+        activeConversation = await Conversation.create({
+          userId: user._id,
+          title: makeConversationTitle(question),
+          subjectId: storedSubjectId,
+          categoryId: storedCategoryId,
+          messages: [{ role: "user", content: question }]
+        });
+        return;
+      }
+
+      await Conversation.updateOne(
+        { _id: activeConversation._id, userId: user._id },
+        {
+          $push: { messages: { role: "user", content: question } },
+          $set: { subjectId: storedSubjectId, categoryId: storedCategoryId }
+        }
+      );
+    };
+
+    const saveAssistantMessage = async (content, sourcesMeta, errorFlag) => {
+      if (!activeConversation || assistantSaved) return;
+      assistantSaved = true;
+
+      try {
+        await Conversation.updateOne(
+          { _id: activeConversation._id, userId: user._id },
+          {
+            $push: {
+              messages: {
+                role: "assistant",
+                content: String(content || "").slice(0, MAX_ASSISTANT_CHARS),
+                sources: sourcesMeta,
+                error: Boolean(errorFlag)
+              }
+            }
+          }
+        );
+      } catch (err) {
+        console.error("[tutor] failed to save assistant message:", err.message);
+      }
+    };
+
+    const writeConversationEvent = () => {
       writeEvent({
-        type: "delta",
-        text: "I couldn't find anything about that in the uploaded material. Upload a textbook chapter or one of your notes as a PDF (or try a different filter), then ask again."
+        type: "conversation",
+        conversationId: String(activeConversation._id),
+        title: activeConversation.title
       });
+    };
+
+    if (!sources.length) {
+      const canned =
+        "I couldn't find anything about that in the uploaded material. Upload a textbook chapter or one of your notes as a PDF (or try a different filter), then ask again.";
+
+      startStream();
+
+      try {
+        await appendUserMessage();
+      } catch (saveErr) {
+        console.error("[tutor] failed to save conversation:", saveErr.message);
+        writeEvent({
+          type: "error",
+          message: "Could not save this chat. Please try again."
+        });
+        return res.end();
+      }
+
+      writeConversationEvent();
+      writeEvent({ type: "sources", sources: [] });
+      writeEvent({ type: "delta", text: canned });
+      await saveAssistantMessage(canned, [], false);
       writeEvent({ type: "done" });
       return res.end();
     }
@@ -706,7 +1023,7 @@ const chat = async (req, res) => {
 
     const groqMessages = [
       { role: "system", content: buildSystemPrompt(sources) },
-      ...sanitizeHistory(history),
+      ...modelHistory,
       { role: "user", content: question }
     ];
 
@@ -759,24 +1076,26 @@ const chat = async (req, res) => {
         .json({ message: "The AI service returned an error. Please try again." });
     }
 
+    try {
+      await appendUserMessage();
+    } catch (saveErr) {
+      console.error("[tutor] failed to save user message:", saveErr.message);
+      if (upstream.body?.cancel) upstream.body.cancel().catch(() => {});
+      return res
+        .status(503)
+        .json({ message: "Could not save this chat. Please try again." });
+    }
+
     consumeChatQuota(user._id);
     startStream();
 
-    writeEvent({
-      type: "sources",
-      sources: sources.map((source) => ({
-        index: source.index,
-        documentId: source.documentId,
-        title: source.title,
-        page: source.page,
-        subjectName: source.subjectName,
-        categoryName: source.categoryName,
-        scope: source.scope
-      }))
-    });
+    const sourcesMeta = toSourceMeta(sources);
+    writeConversationEvent();
+    writeEvent({ type: "sources", sources: sourcesMeta });
 
     const reader = upstream.body.getReader();
     let closed = false;
+    let assistantText = "";
 
     // "close" on the response fires when the client disconnects early.
     res.on("close", () => {
@@ -789,6 +1108,7 @@ const chat = async (req, res) => {
     const decoder = new TextDecoder();
     let buffer = "";
     let finished = false;
+    let streamFailed = false;
 
     try {
       while (!finished && !closed) {
@@ -816,7 +1136,10 @@ const chat = async (req, res) => {
           try {
             const parsed = JSON.parse(payload);
             const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) writeEvent({ type: "delta", text: delta });
+            if (delta) {
+              assistantText += delta;
+              writeEvent({ type: "delta", text: delta });
+            }
           } catch {
             // ignore malformed lines / keep-alives
           }
@@ -825,6 +1148,7 @@ const chat = async (req, res) => {
 
       if (!closed) writeEvent({ type: "done" });
     } catch (streamErr) {
+      streamFailed = true;
       console.error("[tutor] stream error:", streamErr.message);
       if (!closed) {
         writeEvent({
@@ -833,6 +1157,18 @@ const chat = async (req, res) => {
         });
       }
     } finally {
+      const interrupted = closed || streamFailed || !finished;
+
+      if (assistantText.trim()) {
+        await saveAssistantMessage(assistantText, sourcesMeta, interrupted);
+      } else if (interrupted) {
+        await saveAssistantMessage(
+          "The answer was interrupted before any text was returned. Please try again.",
+          sourcesMeta,
+          true
+        );
+      }
+
       if (!res.writableEnded) res.end();
     }
   } catch (err) {
@@ -854,5 +1190,9 @@ module.exports = {
   listCategories,
   createCategory,
   deleteCategory,
+  listConversations,
+  getConversation,
+  renameConversation,
+  deleteConversation,
   chat
 };

@@ -16,6 +16,9 @@ import {
   FaPlus,
   FaTags,
   FaTimes,
+  FaHistory,
+  FaCheck,
+  FaPen,
 } from "react-icons/fa";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -25,6 +28,10 @@ import {
   getTutorCategories,
   createTutorCategory,
   deleteTutorCategory,
+  getTutorConversations,
+  getTutorConversation,
+  renameTutorConversation,
+  deleteTutorConversation,
   uploadTutorDocument,
   deleteTutorDocument,
   reprocessTutorDocument,
@@ -49,6 +56,32 @@ const STARTERS = [
   "Give me a practice question to test my understanding.",
 ];
 
+const filterFromConversation = (conversation) => {
+  if (conversation.categoryId) return `category:${conversation.categoryId}`;
+  if (conversation.subjectId === "none") return "none";
+  if (
+    conversation.subjectId !== null &&
+    conversation.subjectId !== undefined &&
+    conversation.subjectId !== ""
+  ) {
+    return `subject:${conversation.subjectId}`;
+  }
+  return "";
+};
+
+const formatConversationDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+};
+
 const Tutor = () => {
   const [documents, setDocuments] = useState([]);
   const [canUploadGlobal, setCanUploadGlobal] = useState(false);
@@ -64,10 +97,25 @@ const Tutor = () => {
   const fileInputRef = useRef(null);
 
   const [categories, setCategories] = useState([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [categoryError, setCategoryError] = useState("");
   const [newCategoryName, setNewCategoryName] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
   const [deletingCategoryId, setDeletingCategoryId] = useState(null);
+
+  const [conversations, setConversations] = useState([]);
+  const [historyLimits, setHistoryLimits] = useState({
+    maxConversations: 50,
+    maxMessages: 200,
+  });
+  const [loadingConversations, setLoadingConversations] = useState(true);
+  const [conversationError, setConversationError] = useState("");
+  const [activeConversationId, setActiveConversationId] = useState(null);
+  const [openingConversationId, setOpeningConversationId] = useState(null);
+  const [conversationBusyId, setConversationBusyId] = useState(null);
+  const [confirmDeleteConversationId, setConfirmDeleteConversationId] = useState(null);
+  const [renamingConversationId, setRenamingConversationId] = useState(null);
+  const [renameDraft, setRenameDraft] = useState("");
 
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [busyId, setBusyId] = useState(null);
@@ -111,13 +159,45 @@ const Tutor = () => {
       setCategoryError(
         err.response?.data?.message || "Could not load categories."
       );
+    } finally {
+      setCategoriesLoaded(true);
+    }
+  }, []);
+
+  const loadConversations = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoadingConversations(true);
+
+    try {
+      const data = await getTutorConversations();
+      setConversations(data.conversations || []);
+      if (data.limits) setHistoryLimits(data.limits);
+      setConversationError("");
+    } catch (err) {
+      console.error(err);
+      if (!silent) {
+        setConversationError(
+          err.response?.data?.message || "Could not load chat history."
+        );
+      }
+    } finally {
+      if (!silent) setLoadingConversations(false);
     }
   }, []);
 
   useEffect(() => {
     loadDocuments();
     loadCategories();
-  }, [loadDocuments, loadCategories]);
+    loadConversations();
+  }, [loadDocuments, loadCategories, loadConversations]);
+
+  // Clear a selected category filter if that category was deleted.
+  useEffect(() => {
+    if (!categoriesLoaded || !chatFilter.startsWith("category:")) return;
+    const id = chatFilter.slice("category:".length);
+    if (!categories.some((category) => category._id === id)) {
+      setChatFilter("");
+    }
+  }, [categories, categoriesLoaded, chatFilter]);
 
   const hasProcessing = documents.some((doc) => doc.status === "processing");
 
@@ -160,6 +240,14 @@ const Tutor = () => {
   const readyCount = useMemo(
     () => documents.filter((doc) => doc.status === "ready").length,
     [documents]
+  );
+
+  const activeConversation = useMemo(
+    () =>
+      conversations.find(
+        (conversation) => conversation._id === activeConversationId
+      ) || null,
+    [conversations, activeConversationId]
   );
 
   const selectedSubject = useMemo(() => {
@@ -338,6 +426,128 @@ const Tutor = () => {
     }
   };
 
+  // ---------- Conversations (chat history) ----------
+
+  const handleNewChat = () => {
+    if (sending) return;
+
+    setActiveConversationId(null);
+    setMessages([]);
+    setInput("");
+    setChatFilter("");
+    setConfirmDeleteConversationId(null);
+    setRenamingConversationId(null);
+    setRenameDraft("");
+    setConversationError("");
+  };
+
+  const handleOpenConversation = async (conversation) => {
+    if (sending) return;
+
+    setOpeningConversationId(conversation._id);
+    setConversationError("");
+
+    try {
+      const data = await getTutorConversation(conversation._id);
+      const loaded = data.conversation;
+
+      setActiveConversationId(loaded._id);
+      setMessages(
+        (loaded.messages || []).map((message, index) => ({
+          id: `${loaded._id}-${index}`,
+          role: message.role,
+          content: message.content || "",
+          sources: message.sources || [],
+          error: Boolean(message.error),
+          pending: false,
+        }))
+      );
+      setChatFilter(filterFromConversation(loaded));
+      setConfirmDeleteConversationId(null);
+      setRenamingConversationId(null);
+      setRenameDraft("");
+    } catch (err) {
+      console.error(err);
+      setConversationError(
+        err.response?.data?.message || "Could not load that chat."
+      );
+    } finally {
+      setOpeningConversationId(null);
+    }
+  };
+
+  const startRenameConversation = (conversation) => {
+    setConversationError("");
+    setRenamingConversationId(conversation._id);
+    setRenameDraft(conversation.title || "");
+  };
+
+  const handleRenameConversation = async (e, id) => {
+    e.preventDefault();
+    const title = renameDraft.replace(/\s+/g, " ").trim();
+
+    if (!title) {
+      setConversationError("Title cannot be empty.");
+      return;
+    }
+
+    setConversationBusyId(id);
+    setConversationError("");
+
+    try {
+      const data = await renameTutorConversation(id, title);
+      const savedTitle = data.conversation?.title || title;
+
+      setConversations((prev) =>
+        prev.map((conversation) =>
+          conversation._id === id
+            ? { ...conversation, title: savedTitle }
+            : conversation
+        )
+      );
+      setRenamingConversationId(null);
+      setRenameDraft("");
+    } catch (err) {
+      console.error(err);
+      setConversationError(
+        err.response?.data?.message || "Could not rename this chat."
+      );
+    } finally {
+      setConversationBusyId(null);
+    }
+  };
+
+  const handleDeleteConversation = async (id) => {
+    setConversationBusyId(id);
+    setConversationError("");
+
+    try {
+      await deleteTutorConversation(id);
+      setConversations((prev) =>
+        prev.filter((conversation) => conversation._id !== id)
+      );
+      setConfirmDeleteConversationId(null);
+
+      if (activeConversationId === id) {
+        setActiveConversationId(null);
+        setMessages([]);
+        setChatFilter("");
+      }
+
+      if (renamingConversationId === id) {
+        setRenamingConversationId(null);
+        setRenameDraft("");
+      }
+    } catch (err) {
+      console.error(err);
+      setConversationError(
+        err.response?.data?.message || "Could not delete this chat."
+      );
+    } finally {
+      setConversationBusyId(null);
+    }
+  };
+
   // ---------- Chat ----------
 
   const sendMessage = async (text) => {
@@ -397,8 +607,39 @@ const Tutor = () => {
         message: question,
         subjectId,
         categoryId,
+        conversationId: activeConversationId || undefined,
         history,
         signal: controller.signal,
+        onConversation: (info) => {
+          if (!info?.conversationId) return;
+
+          setActiveConversationId(info.conversationId);
+          setConversations((prev) => {
+            const exists = prev.some(
+              (conversation) => conversation._id === info.conversationId
+            );
+
+            if (exists) {
+              return prev.map((conversation) =>
+                conversation._id === info.conversationId
+                  ? { ...conversation, title: info.title || conversation.title }
+                  : conversation
+              );
+            }
+
+            return [
+              {
+                _id: info.conversationId,
+                title: info.title || "New chat",
+                updatedAt: new Date().toISOString(),
+                messageCount: 2,
+                subjectId: null,
+                categoryId: null,
+              },
+              ...prev,
+            ];
+          });
+        },
         onSources: (sources) =>
           updateAssistant((message) => ({ ...message, sources })),
         onDelta: (chunk) =>
@@ -427,6 +668,7 @@ const Tutor = () => {
     } finally {
       setSending(false);
       abortRef.current = null;
+      loadConversations({ silent: true });
     }
   };
 
@@ -580,6 +822,190 @@ const Tutor = () => {
 
       <div className="grid gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:items-start">
         <aside className="space-y-6">
+          <section className="nb-card overflow-hidden">
+            <div className="flex items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
+              <span className="nb-tile nb-tile-secondary h-9 w-9 text-sm">
+                <FaHistory />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="nb-h3 text-[16px]">Chat history</h2>
+                <p className="text-[12px] text-muted">
+                  {conversations.length} of {historyLimits.maxConversations} saved chats
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleNewChat}
+                disabled={sending}
+                className="nb-btn nb-btn-primary nb-btn-sm"
+              >
+                <FaPlus className="h-3 w-3" /> New
+              </button>
+            </div>
+
+            <div className="space-y-2.5 p-4">
+              {conversationError && (
+                <div className="nb-alert nb-alert-error">
+                  <FaExclamationTriangle className="shrink-0" />
+                  <span>{conversationError}</span>
+                </div>
+              )}
+
+              {loadingConversations && (
+                <p className="flex items-center gap-2 text-[12px] font-bold text-muted">
+                  <FaSpinner className="animate-spin" /> Loading chats…
+                </p>
+              )}
+
+              {!loadingConversations && conversations.length === 0 && (
+                <p className="text-[12px] text-muted">
+                  No saved chats yet. Ask a question and it will appear here.
+                </p>
+              )}
+
+              {!loadingConversations && conversations.length > 0 && (
+                <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {conversations.map((conversation) => {
+                    const isActive = activeConversationId === conversation._id;
+                    const isRenaming = renamingConversationId === conversation._id;
+                    const isBusy = conversationBusyId === conversation._id;
+                    const isOpening = openingConversationId === conversation._id;
+
+                    return (
+                      <li
+                        key={conversation._id}
+                        className={`rounded-brutal border-[3px] border-line bg-card p-2.5 ${
+                          isActive ? "!bg-primary shadow-brutal-sm" : ""
+                        }`}
+                      >
+                        {isRenaming ? (
+                          <form
+                            onSubmit={(e) => handleRenameConversation(e, conversation._id)}
+                            className="flex items-center gap-1.5"
+                          >
+                            <label htmlFor={`rename-${conversation._id}`} className="sr-only">
+                              Chat title
+                            </label>
+                            <input
+                              id={`rename-${conversation._id}`}
+                              value={renameDraft}
+                              onChange={(e) => setRenameDraft(e.target.value)}
+                              maxLength={80}
+                              autoFocus
+                              className="nb-input !h-8 min-w-0 flex-1 !py-1 text-[12px]"
+                            />
+                            <button
+                              type="submit"
+                              disabled={isBusy || !renameDraft.trim()}
+                              className="nb-btn nb-btn-ink nb-btn-sm"
+                              aria-label="Save title"
+                            >
+                              {isBusy ? (
+                                <FaSpinner className="animate-spin" />
+                              ) : (
+                                <FaCheck />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRenamingConversationId(null);
+                                setRenameDraft("");
+                              }}
+                              disabled={isBusy}
+                              className="nb-btn nb-btn-sm"
+                              aria-label="Cancel rename"
+                            >
+                              <FaTimes />
+                            </button>
+                          </form>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenConversation(conversation)}
+                              disabled={sending || isOpening}
+                              className="block w-full text-left"
+                              title={conversation.title}
+                            >
+                              <span
+                                className={`block truncate text-[12px] font-extrabold ${
+                                  isActive ? "text-on-primary" : "text-ink"
+                                }`}
+                              >
+                                {isOpening ? "Opening…" : conversation.title}
+                              </span>
+                              <span
+                                className={`nb-mono mt-0.5 block text-[10px] font-medium uppercase tracking-wide ${
+                                  isActive ? "text-on-primary" : "text-muted"
+                                }`}
+                              >
+                                {formatConversationDate(conversation.updatedAt)} ·{" "}
+                                {conversation.messageCount} message
+                                {conversation.messageCount === 1 ? "" : "s"}
+                              </span>
+                            </button>
+
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                              {confirmDeleteConversationId === conversation._id ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteConversation(conversation._id)}
+                                    disabled={isBusy}
+                                    className="nb-btn nb-btn-danger nb-btn-sm"
+                                  >
+                                    {isBusy ? (
+                                      <FaSpinner className="animate-spin" />
+                                    ) : (
+                                      <FaTrash className="h-3 w-3" />
+                                    )}
+                                    Confirm delete
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteConversationId(null)}
+                                    disabled={isBusy}
+                                    className="nb-btn nb-btn-sm"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => startRenameConversation(conversation)}
+                                    disabled={sending}
+                                    className="nb-btn nb-btn-sm"
+                                    aria-label={`Rename ${conversation.title}`}
+                                  >
+                                    <FaPen className="h-2.5 w-2.5" /> Rename
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setConfirmDeleteConversationId(conversation._id)
+                                    }
+                                    disabled={sending}
+                                    className="nb-btn nb-btn-delete nb-btn-sm"
+                                    aria-label={`Delete ${conversation.title}`}
+                                  >
+                                    <FaTrash className="h-2.5 w-2.5" /> Delete
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </section>
+
           <section className="nb-card overflow-hidden">
             <div className="flex items-center gap-3 border-b-[3px] border-line bg-surface-2 px-5 py-4">
               <span className="nb-tile nb-tile-primary h-9 w-9 text-sm">
@@ -961,8 +1387,9 @@ const Tutor = () => {
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="nb-h3 text-[16px]">Ask the tutor</h2>
-              <p className="text-[12px] text-muted">
-                Grounded in your library, cited with page numbers
+              <p className="truncate text-[12px] text-muted">
+                {activeConversation ? activeConversation.title : "New chat"} ·
+                grounded in your library
               </p>
             </div>
             <div className="flex items-center gap-2">
